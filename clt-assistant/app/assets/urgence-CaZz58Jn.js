@@ -1,0 +1,1 @@
+import{d as s}from"./base-DYI5MK13.js";import"./vendeur-react-CBl43MVD.js";async function i(){return(await s.devis.filter(t=>!t.supprimeLe&&(t.statut==="brouillon"||t.statut==="pret")).toArray()).some(t=>t.questions.some(e=>e.bloquante&&e.statut==="ouverte"))?2:null}export{i as urgenceQuestionsBloquantes};

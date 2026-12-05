@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0405" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Assistant de chantier CLT : photos, notes, dictée, devis, relances et factures." />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="CLT" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/apercus/clt-assistant/app/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/apercus/clt-assistant/app/icones/icone-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apercus/clt-assistant/app/apple-touch-icon.png" />
+    <title>CLT Assistant</title>
+    <script>
+      // Préférences de l'appareil appliquées avant le premier affichage (pas d'éclair blanc le soir).
+      (function () {
+        var d = document.documentElement;
+        try {
+          var p = JSON.parse(localStorage.getItem('clt.preferences') || '{}') || {};
+          var t = p.theme === 'sombre' || p.theme === 'systeme' ? p.theme : 'clair';
+          if (t === 'systeme') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair';
+          d.setAttribute('data-theme', t);
+          if (p.tailleTexte === 'grand' || p.tailleTexte === 'tres-grand') d.setAttribute('data-texte', p.tailleTexte);
+          if (p.reduireAnimations === true) d.setAttribute('data-mouvement', 'reduit');
+        } catch (e) {
+          d.setAttribute('data-theme', 'clair');
+        }
+      })();
+    </script>
+    <style>
+      html { background: #f2f1ef; }
+      html[data-theme='sombre'] { background: #0b0405; }
+    </style>
+    <script type="module" crossorigin src="/apercus/clt-assistant/app/assets/index-lsUukiWE.js"></script>
+    <link rel="modulepreload" crossorigin href="/apercus/clt-assistant/app/assets/vendeur-react-CBl43MVD.js">
+    <link rel="modulepreload" crossorigin href="/apercus/clt-assistant/app/assets/vendeur-mouvement-CSnBmf-h.js">
+    <link rel="modulepreload" crossorigin href="/apercus/clt-assistant/app/assets/vendeur-routeur-CyFyJM6S.js">
+    <link rel="stylesheet" crossorigin href="/apercus/clt-assistant/app/assets/index-FYazx_Sq.css">
+  <link rel="manifest" href="/apercus/clt-assistant/app/manifest.webmanifest"></head>
+  <body>
+    <noscript>
+      <p style="font: 600 18px/1.4 system-ui, sans-serif; padding: 24px">CLT Assistant a besoin de JavaScript pour fonctionner.</p>
+    </noscript>
+    <div id="racine"></div>
+  </body>
+</html>
