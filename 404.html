@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Page introuvable</title>
+<script>
+// Aperçu de l'application CLT : une page ouverte directement (ou rechargée) renvoie vers l'application, qui affiche le bon écran.
+(function () {
+  var base = '/apercus/clt-assistant/app/';
+  var l = window.location;
+  if (l.pathname.indexOf(base) === 0 && l.pathname !== base) {
+    l.replace(base + '?chemin=' + encodeURIComponent(l.pathname.slice(base.length) + l.search) + l.hash);
+  }
+})();
+</script>
+<style>body{font-family:system-ui,sans-serif;margin:4rem auto;max-width:32rem;padding:0 1rem;color:#222}</style></head>
+<body><h1>Page introuvable</h1><p>Cette adresse n'existe pas.</p></body></html>
