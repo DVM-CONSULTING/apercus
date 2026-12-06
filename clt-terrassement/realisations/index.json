@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "note": "Réalisations par commune, alimentées plus tard par « Publier ce chantier » dans l'application de CLT. Aucune réalisation n'est publiée pour l'instant : la liste reste vide, rien n'est inventé.",
+  "champs": {
+    "id": "identifiant stable (ex. 2027-03-crolles-maison)",
+    "titre": "titre éditorial honnête",
+    "commune": "commune du chantier, seulement si le client a donné son accord",
+    "type": "terrassement-maison | vrd-reseaux | transport-evacuation",
+    "date": "AAAA-MM",
+    "photos": [{ "fichier": "/apercus/clt-terrassement/assets/realisations/<nom>.webp", "alt": "ce que montre la photo", "largeur": 0, "hauteur": 0 }],
+    "texte": "quelques phrases vraies sur le chantier"
+  },
+  "realisations": []
+}

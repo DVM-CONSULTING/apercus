@@ -1,0 +1,27 @@
+/* Accueil de CLT Terrassement : premier écran sur la photo du chantier de maison, boutons, blocs blog / zone / questions. */
+.hero-droite{flex-shrink:0;max-width:430px}
+.hero-droite>p{font-size:14px;line-height:1.65;color:#d8cdc8;padding-bottom:5px}
+.hero-droite strong{color:#fff;font-weight:500}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.hero-actions .button{min-height:48px;font-size:12px;gap:22px}
+.hero-photographic .hero-photograph a{height:clamp(300px,38vw,600px)}
+.hero-photograph img,.hero-photographic .hero-photograph img{position:absolute;left:0;top:0;translate:none;width:100%;height:100%;max-width:none;aspect-ratio:auto;object-fit:cover;object-position:50% 70%;transform-origin:64% 78%}
+@media(max-width:720px){.hero-photographic .hero-photograph a{height:300px}.hero-photograph img,.hero-photographic .hero-photograph img{left:0;top:0;width:100%;height:100%;translate:none;object-position:62% 70%}.hero-droite{max-width:none}.hero-droite>p{font-size:13px;max-width:320px}.hero-droite>p br{display:none}.hero-actions .button{width:100%}}
+.home-bloc{padding:100px 0;background:var(--ink);position:relative}
+.home-bloc .display{margin-top:24px}
+.home-intro{font-size:17px;line-height:1.65;color:#d8cdc8;max-width:58ch;margin-top:26px}
+.home-bloc .articles{margin-top:44px}
+.home-bloc .faq-liste{margin-top:40px}
+.home-bloc .deux{align-items:center}
+.contact-cta{padding-top:20px}
+.contact-cta p{font-size:18px;line-height:1.55;max-width:34ch;margin-bottom:28px}
+.contact-cta .button{width:auto;min-height:56px;font-size:14px}
+.contact .button-light{background:#fff;color:var(--ink)}
+.contact .button-light:hover{background:var(--ink);color:#fff}
+.scene-lien{margin-top:18px}
+@media(max-width:720px){.home-bloc{padding:70px 0}.contact-cta .button{width:100%}}
+.hero-droite{flex:0 1 400px;min-width:0}
+.hero-actions{flex-direction:column;align-items:stretch}
+.hero-actions .button{justify-content:space-between;width:100%}
+@media(max-width:720px){.hero-droite{flex:none}}
+@media(max-width:720px){.hero-editorial h1{font-size:7.4vw}}
