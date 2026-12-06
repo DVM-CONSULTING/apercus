@@ -1,1 +1,0 @@
-import"./commun-DZQM_bS3.js";import"./base-DYI5MK13.js";import{i as s,j as e,k as t,l as o,m as a,n as i,o as p}from"./relances-C8nI26gw.js";import{d,f as r}from"./devis-DDQGNb7N.js";import"./numerotation-B8jWeQ9_.js";const f={clients:p,chantiers:e,visites:i,medias:r,notes:a,ouvrages:s,devis:d,factures:o,relances:t};export{f as d};
