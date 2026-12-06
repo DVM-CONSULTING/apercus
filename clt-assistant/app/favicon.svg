@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <title>CLT</title>
-  <rect width="512" height="512" fill="#0b0405"/>
-  <g transform="translate(64.8 196.0) scale(1.2) skewX(-10)">
+  <title>CLT Terrassement</title>
+  <rect id="fond-clt" width="512" height="512" fill="#0b0405"/>
+  <g id="marque-clt" transform="translate(64.8 196.0) scale(1.2) skewX(-10)">
     <path d="M64.2 26.2 A29 37 0 1 0 64.2 73.8" fill="none" stroke="#ffffff" stroke-width="26"/>
     <path d="M90 0h26v74h40v26H90z" fill="#ffffff"/>
     <path d="M160 0h76v26h-25v74h-26V26h-25z" fill="#ffffff"/>
-    <path d="M276 0h22l-30 100h-22zM310 0h22l-30 100h-22z" fill="#e32735"/>
+    <path id="accent-clt" d="M276 0h22l-30 100h-22zM310 0h22l-30 100h-22z" fill="#5B9BFF"/>
   </g>
 </svg>
