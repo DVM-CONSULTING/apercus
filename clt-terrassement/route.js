@@ -76,8 +76,8 @@
     const wheels = [-118, -92, -66, 88, 118].map(x => `<rect x="${x - 9}" y="-33" width="18" height="9" rx="2" fill="#141213"/><rect x="${x - 9}" y="24" width="18" height="9" rx="2" fill="#141213"/>`).join('');
     return `<g class="route-truck-shadow"><rect x="-150" y="-26" width="320" height="60" rx="10" fill="#000" opacity=".28" filter="url(#route-blur)"/></g>
       ${wheels}
-      <rect x="-150" y="-27" width="236" height="54" rx="3" fill="#b52430"/>
-      ${[-130, -100, -70, -40, -10, 20, 50].map(x => `<path d="M${x} -27V27" stroke="#8d1b25" stroke-width="2"/>`).join('')}
+      <rect x="-150" y="-27" width="236" height="54" rx="3" style="fill:var(--accent)"/>
+      ${[-130, -100, -70, -40, -10, 20, 50].map(x => `<path d="M${x} -27V27" style="stroke:var(--accent-fonce)" stroke-width="2"/>`).join('')}
       <rect x="-166" y="-24" width="18" height="20" fill="#7d7b78"/><rect x="-166" y="4" width="18" height="20" fill="#7d7b78"/>
       <rect x="80" y="-10" width="18" height="20" fill="#2a2627"/>
       <g class="route-machine">
