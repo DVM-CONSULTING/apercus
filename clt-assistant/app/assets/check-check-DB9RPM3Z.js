@@ -1,0 +1,1 @@
+import{a0 as c}from"./index-B_NW22JH.js";const e={name:"check-check",size:24,node:[["path",{d:"M18 6 7 17l-5-5",key:"116fxf"}],["path",{d:"m22 10-7.5 7.5L13 16",key:"ke71qq"}]]};e.node;const o=c(e);export{o as C};
