@@ -1,1 +1,0 @@
-import{cN as s,cO as e,cP as t,cQ as a,cR as o,cS as c,cT as d,cU as i,cV as p}from"./index-B_NW22JH.js";const n={clients:p,chantiers:t,visites:i,medias:d,notes:c,ouvrages:s,devis:e,factures:o,relances:a};export{n as d};
