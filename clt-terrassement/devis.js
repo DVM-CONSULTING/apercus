@@ -14,6 +14,35 @@
   var valeur = function (nom) { var c = form.elements[nom]; return c && c.value ? String(c.value).trim() : ''; };
   var choix = function (nom) { var c = form.querySelector('input[name="' + nom + '"]:checked'); return c ? c.value : ''; };
   var message = '';
+  var photos = $('#photos-demande', form);
+  var cle = null;
+  var modification = 0;
+  form.addEventListener('input', function () { modification++; cle = null; });
+  if (photos) photos.addEventListener('change', function () {
+    var fichiers = Array.from(photos.files || []);
+    photos.setCustomValidity(fichiers.length > 5 || fichiers.some(function (f) { return f.size > 2 * 1024 * 1024; })
+      ? 'Choisissez au plus cinq photos de 2 Mio chacune.' : '');
+  });
+
+  function champTechnique(nom, contenu) {
+    var champ = form.elements[nom];
+    if (!champ) {
+      champ = document.createElement('input');
+      champ.type = 'hidden';
+      champ.name = nom;
+      form.appendChild(champ);
+    }
+    champ.value = contenu;
+  }
+
+  function expedier(endpoint, options) {
+    var fichiers = photos ? Array.from(photos.files || []) : [];
+    if (!fichiers.length) return window.fetch(endpoint, options);
+    var corps = new FormData();
+    options.body.forEach(function (contenu, nom) { corps.append(nom, contenu); });
+    fichiers.forEach(function (fichier) { corps.append('photos', fichier); });
+    return window.fetch(endpoint, { method: options.method, headers: options.headers, body: corps });
+  }
 
   function montrer(texte, ok) {
     retour.textContent = texte;
@@ -22,24 +51,7 @@
     retour.scrollIntoView({ block: 'nearest' });
   }
 
-  form.addEventListener('submit', function (evenement) {
-    evenement.preventDefault();
-    if (!form.reportValidity()) return;
-    retour.hidden = true;
-    if (form.dataset.endpoint && window.bdFormulaire) {
-      envoi.disabled = true;
-      window.bdFormulaire.envoyer(form).then(function (resultat) {
-        envoi.disabled = false;
-        if (resultat.ok) {
-          montrer('Merci, votre demande est bien partie. CLT Terrassement vous répond par e-mail.', true);
-          form.reset();
-          if (ts) ts.value = String(Date.now());
-        } else {
-          montrer('Votre demande n’est pas partie' + (resultat.erreurs.length ? ' : ' + resultat.erreurs.join(' ').replace(/\.$/, '') : '. Réessayez dans un instant') + '. Vous pouvez aussi écrire à sarl.clt@orange.fr.', false);
-        }
-      });
-      return;
-    }
+  function preparerCourriel() {
     var lignes = [
       'Bonjour CLT Terrassement,', '', 'Je souhaite un devis.', '',
       'Nom : ' + valeur('nom'), 'E-mail : ' + valeur('email'),
@@ -51,8 +63,42 @@
     message = lignes.join('\n');
     $('#quote-summary').textContent = message;
     $('#send-email').href = 'mailto:sarl.clt@orange.fr?subject=' + encodeURIComponent('Demande de devis — ' + choix('travaux')) + '&body=' + encodeURIComponent(message);
-    $('#copy-feedback').textContent = '';
+    $('#copy-feedback').textContent = photos && photos.files.length
+      ? 'Ajoutez vos photos en pièce jointe dans votre messagerie avant l’envoi.' : '';
     $('#quote-dialog').showModal();
+  }
+
+  form.addEventListener('submit', function (evenement) {
+    evenement.preventDefault();
+    if (!form.reportValidity()) return;
+    retour.hidden = true;
+    if (form.dataset.endpoint && window.bdFormulaire) {
+      envoi.disabled = true;
+      if (!cle && window.crypto && window.crypto.randomUUID) cle = window.crypto.randomUUID();
+      if (cle) champTechnique('_id', cle);
+      champTechnique('_page', location.pathname);
+      champTechnique('_source', new URLSearchParams(location.search).get('utm_source') || '');
+      var referent = '';
+      try { if (document.referrer) referent = new URL(document.referrer).origin; } catch (_) {}
+      champTechnique('_referent', referent);
+      var version = modification;
+      window.bdFormulaire.envoyer(form, expedier).then(function (resultat) {
+        envoi.disabled = false;
+        if (resultat.ok) {
+          montrer('Merci, votre demande est bien partie. CLT Terrassement vous répond par e-mail.', true);
+          if (modification === version) {
+            form.reset();
+            cle = null;
+            if (ts) ts.value = String(Date.now());
+          }
+        } else {
+          montrer((resultat.erreurs.join(' ') || 'La réception par le serveur n’a pas pu être confirmée.') + ' Vous pouvez envoyer la demande préparée par e-mail.', false);
+          preparerCourriel();
+        }
+      });
+      return;
+    }
+    preparerCourriel();
   });
 
   var copier = $('#copy-request');

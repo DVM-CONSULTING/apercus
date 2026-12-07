@@ -1,1 +1,0 @@
-import{cR as s,cS as e,cT as t,cU as a,cV as o,cW as c,cX as d,cY as i,cZ as p}from"./index-D3Pfhr8y.js";const n={clients:p,chantiers:t,visites:i,medias:d,notes:c,ouvrages:s,devis:e,factures:o,relances:a};export{n as d};

@@ -1,1 +1,0 @@
-import{d3 as e,d4 as r,d5 as s,av as t,d6 as n,d7 as o,a8 as i}from"./index-D3Pfhr8y.js";import"./vendeur-react-Dj7mFkzv.js";import{D as m}from"./droplets-CBfLzf3y.js";const p={terrassement:o,tranchee:n,plateforme:t,grave:s,drainage:m,evacuation:r,transport:e},l=a=>p[a]??i;export{l as i};
