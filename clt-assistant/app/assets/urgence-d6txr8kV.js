@@ -1,1 +1,0 @@
-import{d as o}from"./base-DYI5MK13.js";import{j as e}from"./formats-8rmE0gwB.js";import{m as i}from"./accueil-DFPUaIBc.js";import"./vendeur-react-CBl43MVD.js";import"./facture-4j2rUJ9v.js";import"./devis-Czu1dCCH.js";async function c(t=e(new Date)){return(await o.visites.toArray()).some(r=>!r.supprimeLe&&!r.faite&&i(r.date,t))?1:null}export{c as urgenceChantiersDuJour};
