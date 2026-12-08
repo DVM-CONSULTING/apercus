@@ -1,0 +1,9 @@
+/* Fond avant le chargement de l'application (pas d'éclair blanc), et message sans JavaScript. Fichier séparé :
+   la politique de sécurité du contenu refuse les styles en ligne. */
+html { background: #f2f1ef; }
+html[data-theme='sombre'] { background: #0b0405; }
+.sans-script { font: 600 18px/1.4 system-ui, sans-serif; padding: 24px; }
+/* Écran neutre quand l'application passe en arrière-plan (src/fonctions/reglages/verrouillage/masque.ts) : rien de
+   lisible dans le sélecteur d'applications. */
+html[data-masque] { background: #0b0405; }
+html[data-masque] body { visibility: hidden; }

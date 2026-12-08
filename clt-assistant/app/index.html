@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="fr">
-  <head><script>(function(){var q=new URLSearchParams(location.search),c=q.get('chemin');if(c){history.replaceState(null,'','/apercus/clt-assistant/app/'+c.replace(/^\/+/,'')+location.hash);}})();</script>
+  <head><script src="/apercus/clt-assistant/app/chemin.js"></script>
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: https://data.geopf.fr https://recherche-entreprises.api.gouv.fr; media-src 'self' blob:; worker-src 'self' blob:; frame-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#1A5FE6" />
     <meta name="color-scheme" content="light dark" />
@@ -16,27 +17,9 @@
     <link rel="icon" href="/apercus/clt-assistant/app/icones/icone-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apercus/clt-assistant/app/apple-touch-icon.png" />
     <title>CLT Terrassement</title>
-    <script>
-      // Préférences de l'appareil appliquées avant le premier affichage (pas d'éclair blanc le soir).
-      (function () {
-        var d = document.documentElement;
-        try {
-          var p = JSON.parse(localStorage.getItem('clt.preferences') || '{}') || {};
-          var t = p.theme === 'sombre' || p.theme === 'systeme' ? p.theme : 'clair';
-          if (t === 'systeme') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair';
-          d.setAttribute('data-theme', t);
-          if (p.tailleTexte === 'grand' || p.tailleTexte === 'tres-grand') d.setAttribute('data-texte', p.tailleTexte);
-          if (p.reduireAnimations === true) d.setAttribute('data-mouvement', 'reduit');
-        } catch (e) {
-          d.setAttribute('data-theme', 'clair');
-        }
-      })();
-    </script>
-    <style>
-      html { background: #f2f1ef; }
-      html[data-theme='sombre'] { background: #0b0405; }
-    </style>
-    <script type="module" crossorigin src="/apercus/clt-assistant/app/assets/index-D6bT-Jcc.js"></script>
+    <script src="/apercus/clt-assistant/app/preferences-initiales.js"></script>
+    <link rel="stylesheet" href="/apercus/clt-assistant/app/demarrage.css" />
+    <script type="module" crossorigin src="/apercus/clt-assistant/app/assets/index-3LH7lmRr.js"></script>
     <link rel="modulepreload" crossorigin href="/apercus/clt-assistant/app/assets/vendeur-react-Dj7mFkzv.js">
     <link rel="modulepreload" crossorigin href="/apercus/clt-assistant/app/assets/vendeur-mouvement-4wTwPpSA.js">
     <link rel="modulepreload" crossorigin href="/apercus/clt-assistant/app/assets/vendeur-routeur-DexFMXzu.js">
@@ -44,7 +27,7 @@
   <link rel="manifest" href="/apercus/clt-assistant/app/manifest.webmanifest"></head>
   <body>
     <noscript>
-      <p style="font: 600 18px/1.4 system-ui, sans-serif; padding: 24px">CLT Terrassement a besoin de JavaScript pour fonctionner.</p>
+      <p class="sans-script">CLT Terrassement a besoin de JavaScript pour fonctionner.</p>
     </noscript>
     <div id="racine"></div>
   </body>
