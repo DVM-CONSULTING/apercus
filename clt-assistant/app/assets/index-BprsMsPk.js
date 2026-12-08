@@ -1,0 +1,1 @@
+import{cW as s,cX as e,cY as t,cZ as a,c_ as d,c$ as o,d0 as c,d1 as i,d2 as p}from"./index-D6bT-Jcc.js";const n={clients:p,chantiers:t,visites:i,medias:c,notes:o,ouvrages:s,devis:e,factures:d,relances:a};export{n as d};
