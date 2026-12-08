@@ -1,1 +1,0 @@
-import{cK as s,cL as e,cM as t,cN as a,cO as o,cP as c,cQ as d,cR as i,cS as p}from"./index-3LH7lmRr.js";const n={clients:p,chantiers:t,visites:i,medias:d,notes:c,ouvrages:s,devis:e,factures:o,relances:a};export{n as d};
