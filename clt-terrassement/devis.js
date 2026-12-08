@@ -68,8 +68,46 @@
     $('#quote-dialog').showModal();
   }
 
+  // Messages d'erreur clairs, champ par champ (le navigateur seul les donne dans sa langue et sans repère)
+  var MESSAGES = {
+    travaux: 'Choisissez un type de travaux.', commune: 'Indiquez la commune du chantier.', permis: 'Indiquez où en est votre permis de construire.',
+    message: 'Décrivez votre projet en quelques lignes.', nom: 'Indiquez votre nom.',
+    email: 'Indiquez une adresse e-mail valide, par exemple vous@exemple.fr.', consentement: 'Cochez la case pour que nous puissions utiliser ces informations.'
+  };
+  function champsDe(nom) { return Array.prototype.slice.call(form.querySelectorAll('[name="' + nom + '"]')); }
+  function effacer(nom) {
+    var zone = form.querySelector('[data-erreur="' + nom + '"]');
+    if (zone) { zone.hidden = true; zone.textContent = ''; }
+    champsDe(nom).forEach(function (c) { c.removeAttribute('aria-invalid'); });
+  }
+  function verifier() {
+    var premier = null;
+    Object.keys(MESSAGES).forEach(function (nom) {
+      var champs = champsDe(nom);
+      if (!champs.length) return;
+      var ok = champs[0].type === 'radio' ? champs.some(function (c) { return c.checked; })
+        : champs[0].type === 'checkbox' ? champs[0].checked
+        : champs[0].value.trim() !== '' && champs[0].checkValidity();
+      effacer(nom);
+      if (ok) return;
+      var zone = form.querySelector('[data-erreur="' + nom + '"]');
+      if (zone) { zone.textContent = MESSAGES[nom]; zone.hidden = false; }
+      champs.forEach(function (c) { c.setAttribute('aria-invalid', 'true'); });
+      if (!premier) premier = champs[0];
+    });
+    if (premier) {
+      premier.scrollIntoView({ block: 'center' });
+      try { premier.focus({ preventScroll: true }); } catch (_) { premier.focus(); }
+    }
+    return !premier;
+  }
+  Object.keys(MESSAGES).forEach(function (nom) {
+    champsDe(nom).forEach(function (c) { ['input', 'change'].forEach(function (ev) { c.addEventListener(ev, function () { effacer(nom); }); }); });
+  });
+
   form.addEventListener('submit', function (evenement) {
     evenement.preventDefault();
+    if (!verifier()) return;
     if (!form.reportValidity()) return;
     retour.hidden = true;
     if (form.dataset.endpoint && window.bdFormulaire) {
