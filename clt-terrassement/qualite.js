@@ -10,14 +10,15 @@
 
   // 1. Apparition au défilement (éléments marqués data-r)
   var blocs = Array.prototype.slice.call(d.querySelectorAll('[data-r]'));
-  if (blocs.length && 'IntersectionObserver' in window && !reduit) {
+  // Mesures à la première image (pas pendant le chargement : aucun recalcul forcé de la mise en page au démarrage).
+  if (blocs.length && 'IntersectionObserver' in window && !reduit) requestAnimationFrame(function () {
     blocs.forEach(function (b) { if (b.getBoundingClientRect().top < hauteur() * 0.96) b.classList.add('r-in'); });
     root.classList.add('js');
     var io = new IntersectionObserver(function (entrees) {
       entrees.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('r-in'); io.unobserve(x.target); } });
     }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
     blocs.forEach(function (b) { if (!b.classList.contains('r-in')) io.observe(b); });
-  }
+  });
 
   // 2. Bouton « Devis » flottant : visible après le premier écran, caché devant les appels au devis
   var flottant = d.querySelector('[data-devis-flottant]');
@@ -34,7 +35,7 @@
     }
     var ticking = false;
     window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; maj(); }); } }, { passive: true });
-    maj();
+    requestAnimationFrame(maj);
   }
 
   // 3. Articles : barre de lecture et sommaire actif
@@ -62,7 +63,7 @@
     var t2 = false;
     window.addEventListener('scroll', function () { if (!t2) { t2 = true; requestAnimationFrame(function () { t2 = false; suivre(); }); } }, { passive: true });
     window.addEventListener('resize', suivre);
-    suivre();
+    requestAnimationFrame(suivre);
   }
 
   // 4. Copier le lien d'un article

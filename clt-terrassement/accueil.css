@@ -75,3 +75,5 @@
 }
 @media(prefers-reduced-motion:reduce){.hero-topo path,.hero-mot-acc,.hero-preuves li,.hero-defiler i{animation:none}.hero-mot-acc{background-size:100% .16em}.hero-preuves li{opacity:1;transform:none}}
 body.motion-reduced .hero-topo path,body.motion-reduced .hero-mot-acc,body.motion-reduced .hero-preuves li{animation:none}body.motion-reduced .hero-mot-acc{background-size:100% .16em}body.motion-reduced .hero-preuves li{opacity:1;transform:none}
+/* Sections basses de l’accueil (blog, zone, questions) : rendues seulement à l’approche ; la hauteur mémorisée évite tout saut. */
+.home-bloc{content-visibility:auto;contain-intrinsic-size:auto 900px}

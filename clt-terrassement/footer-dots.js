@@ -83,6 +83,8 @@
   const fine = matchMedia('(pointer: fine)');
   const reduced = () => media.matches || document.body.classList.contains('motion-reduced');
 
+  /* Rien n'est préparé (contexte WebGL, texte redessiné) avant l'approche du pied de page : le démarrage de la page reste léger. */
+  function demarrer() {
   let canvas = document.createElement('canvas');
   canvas.className = 'footer-dots';
   canvas.setAttribute('aria-hidden', 'true');
@@ -280,4 +282,9 @@
   window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (footer.clientWidth !== builtWidth) build(); }, 180); }, { passive: true });
   if (fine.matches) footer.classList.add('footer-dots-fine');
   build();
+  }
+  if ('IntersectionObserver' in window) {
+    const approche = new IntersectionObserver(entries => { if (entries.some(x => x.isIntersecting)) { approche.disconnect(); demarrer(); } }, { rootMargin: '900px 0px' });
+    approche.observe(footer);
+  } else demarrer();
 })(typeof globalThis === 'undefined' ? this : globalThis);

@@ -1,28 +1,72 @@
 'use strict';
+/* Accueil : menu, « Réduire les animations », et les scènes au défilement (livraison, terrassement, VRD).
+   Chaque scène (et son script) n'est préparée qu'à l'approche de sa section : au démarrage, seul le premier
+   écran travaille. L'ordre de la page ne change pas (route → livraison → terrassement → VRD) et chaque
+   scène reste réversible : son état ne dépend que de la position de défilement. */
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 const mediaMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let reduced = mediaMotion.matches;
 try { const saved = localStorage.getItem('clt-reduced-motion'); if (saved !== null) reduced = saved === 'true'; } catch (_) {}
-const motion = window.CLTMotion;
-const heroVehicle = $('.hero-vehicle');
-const transportConfig = [
-  { id: 'livraison', sample: motion.sampleArrival, positions: [.22, .78], still: [.35, .96], copy: [
+let motion = window.CLTMotion || null;
+
+/* ---- Chargement à l'approche ------------------------------------------------------------------------
+   Les adresses versionnées (?v=) viennent du manifeste de la page (#clt-scripts, tenu par tools/versions.py).
+   async=false : des scripts insérés ensemble s'exécutent dans l'ordre d'insertion. */
+const manifeste = (() => { try { return JSON.parse(document.getElementById('clt-scripts').textContent); } catch (_) { return {}; } })();
+const charges = {};
+function charger(nom) {
+  if (!charges[nom]) charges[nom] = new Promise((ok, ko) => {
+    const script = document.createElement('script');
+    script.src = manifeste[nom] || nom;
+    script.async = false;
+    script.onload = ok;
+    script.onerror = () => ko(new Error('script non chargé : ' + nom));
+    document.head.append(script);
+  });
+  return charges[nom];
+}
+const chargerTous = noms => Promise.all(noms.map(charger));
+/** Prépare chaque section (une seule fois) quand elle arrive à moins d'un écran et demi. */
+/** Les illustrations d'une scène (SVG <image data-href>) ne sont demandées qu'à son approche. */
+function poserImages(section) {
+  $$('image[data-href]', section).forEach(image => { image.setAttribute('href', image.dataset.href); image.removeAttribute('data-href'); });
+}
+function aApproche(plan) {
+  const actions = new Map();
+  plan.forEach(([selecteur, action]) => { const el = document.querySelector(selecteur); if (el) actions.set(el, action); });
+  if (!('IntersectionObserver' in window)) { actions.forEach(action => action()); return; }
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    observer.unobserve(entry.target);
+    const action = actions.get(entry.target);
+    poserImages(entry.target);
+    if (action) action();
+  }), { rootMargin: '150% 0px 150% 0px' });
+  actions.forEach((_, el) => observer.observe(el));
+}
+
+const scenes = [];
+const transportCopy = {
+  livraison: [
     ['ARRIVER', 'Nos camions amènent la pelle jusqu’à votre terrain : un accès préparé, un emplacement défini.'],
     ['DÉPOSER', 'La rampe s’abaisse, la pelle descend. Le chantier peut commencer, avec CLT de bout en bout.']
-  ] }
-];
-const scenes = transportConfig.map(config => {
-  const element = document.getElementById(config.id);
+  ]
+};
+function addTransport(id) {
+  const element = document.getElementById(id);
+  if (!element || scenes.some(scene => scene.element === element)) return;
+  motion = window.CLTMotion;
+  const config = { id, sample: motion.sampleArrival, positions: [.22, .78], still: [.35, .96], copy: transportCopy[id] };
   const svg = $('.transport-world', element);
-  svg.insertAdjacentHTML('afterbegin', CLTWheels.defs({ id: config.id }));
-  $('.side-truck', element).setAttribute('mask', `url(#${config.id}-source-wheel-mask)`);
-  $('.wheel-set', element).innerHTML = CLTWheels.markup({ id: config.id });
+  svg.insertAdjacentHTML('afterbegin', CLTWheels.defs({ id }));
+  $('.side-truck', element).setAttribute('mask', `url(#${id}-source-wheel-mask)`);
+  $('.wheel-set', element).innerHTML = CLTWheels.markup({ id });
   // Effets de route : poussière derrière les roues (sous la caisse), gyrophare et phare (sur la cabine).
   $('.side-truck', element).insertAdjacentHTML('beforebegin', `<g class="truck-dust" aria-hidden="true">${'<ellipse rx="1" ry="1" opacity="0"/>'.repeat(10)}</g>`);
   $('.wheel-set', element).insertAdjacentHTML('afterend', `<g class="truck-lights" aria-hidden="true"><circle class="truck-headlight" cx="${motion.headlightPoint.x}" cy="${motion.headlightPoint.y}" r="34" opacity="0"/><circle class="truck-beacon-halo" cx="${motion.beaconPoint.x}" cy="${motion.beaconPoint.y}" r="46" opacity="0"/><circle class="truck-beacon" cx="${motion.beaconPoint.x}" cy="${motion.beaconPoint.y}" r="11" opacity="0"/></g>`);
-  return { ...config, element, progress: 0, target: 0, phase: -1, manual: 0, initialized: false,
+  register({ ...config, element, progress: 0, target: 0, phase: -1, manual: 0, initialized: false,
     truck: $('.truck-body', element), cargo: $('.cargo-pose', element), camera: $('.scene-camera', element),
     ramp: $('.loading-ramp', element), arm: $('.excavator-arm', element), tread: $('.track-tread', element),
     wheelSet: $('.wheel-set', element), roadLine: $('.road-line', element), roadTicks: $('.road-ticks', element),
@@ -30,18 +74,31 @@ const scenes = transportConfig.map(config => {
     body: $('.side-truck', element), track: $('.scene-services-track', element), dust: $$('.truck-dust ellipse', element), headlight: $('.truck-headlight', element),
     beacon: $('.truck-beacon', element), beaconHalo: $('.truck-beacon-halo', element), description: $('.journey-copy>p', element),
     stepNumber: $('.journey-eyebrow span', element), stops: $$('.journey-stop', element),
-    percent: $('.journey-meter>span', element), meter: $('.journey-progress span', element) };
-});
-const illustratedScenes = [
-  { id: 'terrassement', module: window.CLTEarthworks, controls: '[data-earth-step]', positions: [.15, .42, .82], still: [.15, .42, .94], reducedClass: 'earthworks-static' },
-  { id: 'reseaux', module: window.CLTNetworks, controls: '[data-network-step]', positions: [.36, .62, .99], still: [.42, .72, 1] }
-];
-illustratedScenes.forEach(config => {
+    percent: $('.journey-meter>span', element), meter: $('.journey-progress span', element) });
+}
+function addIllustrated(config) {
   const element = document.getElementById(config.id);
-  if (!element || !config.module) return;
-  config.module.mount(element);
-  scenes.push({ ...config, element, progress: 0, target: 0, phase: 0, manual: 0, initialized: false });
-});
+  const module = window[config.global];
+  if (!element || !module || scenes.some(scene => scene.element === element)) return;
+  motion = window.CLTMotion;
+  module.mount(element);
+  register({ ...config, module, element, progress: 0, target: 0, phase: 0, manual: 0, initialized: false });
+}
+/** Une scène prête rejoint la boucle de rendu : ses boutons d'étape répondent, elle se dessine à la position courante. */
+function register(scene) {
+  scenes.push(scene);
+  // Toujours dans l'ordre de la page, quel que soit l'ordre d'arrivée des scripts.
+  scenes.sort((a, b) => a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  if (scene.reducedClass) scene.element.classList.toggle(scene.reducedClass, reduced);
+  const buttons = scene.module ? $$(scene.controls, scene.element) : scene.stops;
+  buttons.forEach((button, index) => button.addEventListener('click', () => {
+    scene.manual = index;
+    if (reduced) { draw(scene, scene.still[index]); return; }
+    window.scrollTo({ top: scrollFor(scene, scene.positions[index]), behavior: 'smooth' });
+  }));
+  if (flowObserver) $$('[data-flow-step]', scene.element).forEach(step => flowObserver.observe(step));
+  requestRender();
+}
 function drawTransport(scene, p, elapsed) {
   const state = scene.sample(p, window.innerWidth <= 720);
   const speed = elapsed > 0 && scene.lastDistance !== null ? (state.distance - scene.lastDistance) / elapsed : 0;
@@ -117,12 +174,10 @@ function render(time) {
     }
     scene.initialized = true;
   });
-  const hero = $('.hero').getBoundingClientRect();
-  if (!reduced && hero.bottom > 0) heroVehicle.style.transform = `translate3d(0,${clamp(-hero.top / hero.height) * -25}px,0)`;
   if (unsettled) frame = requestAnimationFrame(render);
   lastTime = frame ? time : 0;
 }
-function requestRender() { if (!frame) frame = requestAnimationFrame(render); }
+function requestRender() { if (!frame && scenes.length) frame = requestAnimationFrame(render); }
 function updateMotion(save = false) {
   document.body.classList.toggle('motion-reduced', reduced);
   $$('.motion-toggle').forEach(button => {
@@ -143,29 +198,19 @@ $$('.motion-toggle').forEach(button => button.addEventListener('click', () => {
   if (scene && !reduced) scene.manual = scene.module ? scene.module.sample(scene.progress).phase : scene.phase;
   reduced = !reduced;
   updateMotion(true);
+  if (!section) return;
   const top = section.getBoundingClientRect().top + window.scrollY;
-  window.scrollTo({ top: reduced ? top : scrollFor(scene, scene.positions[scene.manual]), behavior: 'instant' });
+  window.scrollTo({ top: reduced || !scene ? top : scrollFor(scene, scene.positions[scene.manual]), behavior: 'instant' });
 }));
-scenes.forEach(scene => {
-  const buttons = scene.module ? $$(scene.controls, scene.element) : scene.stops;
-  buttons.forEach((button, index) => button.addEventListener('click', () => {
-    scene.manual = index;
-    if (reduced) { draw(scene, scene.still[index]); return; }
-    window.scrollTo({ top: scrollFor(scene, scene.positions[index]), behavior: 'smooth' });
-  }));
-});
 mediaMotion.addEventListener('change', event => { reduced = event.matches; updateMotion(); });
 // Téléphone : les étapes défilent sous la scène épinglée. Avec les animations réduites, l'image fixe suit l'étape lue.
-if ('IntersectionObserver' in window) {
-  const flowObserver = new IntersectionObserver(entries => entries.forEach(entry => {
-    if (!entry.isIntersecting) return;
-    const scene = scenes.find(item => item.element.contains(entry.target));
-    if (!scene) return;
-    scene.manual = Math.min(Number(entry.target.dataset.flowStep), scene.positions.length - 1);
-    if (reduced) { scene.initialized = false; requestRender(); }
-  }), { rootMargin: '-55% 0px -40% 0px' });
-  $$('[data-flow-step]').forEach(step => flowObserver.observe(step));
-}
+const flowObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => entries.forEach(entry => {
+  if (!entry.isIntersecting) return;
+  const scene = scenes.find(item => item.element.contains(entry.target));
+  if (!scene) return;
+  scene.manual = Math.min(Number(entry.target.dataset.flowStep), scene.positions.length - 1);
+  if (reduced) { scene.initialized = false; requestRender(); }
+}), { rootMargin: '-55% 0px -40% 0px' }) : null;
 window.addEventListener('scroll', requestRender, { passive: true });
 window.addEventListener('resize', () => { scenes.forEach(scene => { scene.initialized = false; }); requestRender(); }, { passive: true });
 updateMotion();
@@ -178,9 +223,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // Prestations empilées : même hauteur pour toutes ; chacune s'arrête un peu plus bas que la précédente,
 // et une prestation plus haute que l'écran défile d'abord en entier avant d'être recouverte.
 const servicePanels = $$('.service-panel');
-let stackWidth = 0;
+let stackWidth = 0, stackReady = false;
 function stackServicePanels() {
-  if (!servicePanels.length) return;
+  if (!servicePanels.length || !stackReady) return;
   stackWidth = window.innerWidth;
   servicePanels.forEach(panel => { panel.style.minHeight = ''; });
   const tallest = Math.max(...servicePanels.map(panel => panel.offsetHeight));
@@ -193,8 +238,6 @@ function stackServicePanels() {
     if (mark && mark.classList.contains('service-anchor')) mark.style.setProperty('--stick', top);
   });
 }
-stackServicePanels();
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(stackServicePanels);
 window.addEventListener('resize', () => { if (window.innerWidth !== stackWidth) stackServicePanels(); }, { passive: true });
 // « Voir l'animation et le détail » : ouvre la prestation correspondante avant d'y descendre.
 $$('[data-open-service]').forEach(link => link.addEventListener('click', () => {
@@ -203,4 +246,20 @@ $$('[data-open-service]').forEach(link => link.addEventListener('click', () => {
 }));
 $$('.dialog-close').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
 $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target !== d) return; const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); }));
-$$('[data-annee]').forEach(e => { e.textContent = String(new Date().getFullYear()); });
+
+/* ---- Ce qui se prépare à l'approche, dans l'ordre de la page ---- */
+const signaler = error => { console.warn(error && error.message ? error.message : error); };
+aApproche([
+  ['#en-route', () => chargerTous(['motion.js', 'route.js']).catch(signaler)],
+  ['#livraison', () => chargerTous(['motion.js', 'wheels.js']).then(() => addTransport('livraison')).catch(signaler)],
+  ['#terrassement', () => chargerTous(['motion.js', 'earthworks.js']).then(() => addIllustrated({ id: 'terrassement', global: 'CLTEarthworks', controls: '[data-earth-step]', positions: [.15, .42, .82], still: [.15, .42, .94], reducedClass: 'earthworks-static' })).catch(signaler)],
+  ['#reseaux', () => chargerTous(['motion.js', 'networks.js']).then(() => addIllustrated({ id: 'reseaux', global: 'CLTNetworks', controls: '[data-network-step]', positions: [.36, .62, .99], still: [.42, .72, 1] })).catch(signaler)],
+  ['#prestations', () => {
+    stackReady = true;
+    stackServicePanels();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(stackServicePanels);
+    if (document.querySelector('[data-service-scene]')) chargerTous(['motion.js', 'wheels.js', 'earthworks.js', 'service-scenes.js']).catch(signaler);
+  }],
+  ['[data-news-rail]', () => chargerTous(['news-rail.js']).catch(signaler)],
+  ['[data-reel]', () => chargerTous(['reel.js']).catch(signaler)]
+]);

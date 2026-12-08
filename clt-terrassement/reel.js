@@ -10,6 +10,8 @@
   // MP4 (H.264) partout où il est lu, sinon WebM (VP9).
   const base = video.dataset.src;
   const src = video.canPlayType('video/mp4; codecs="avc1.42E01E"') ? base : base.replace(/\.mp4$/, '.webm');
+  // L'affiche n'est demandée qu'ici, à l'approche de la vidéo (le script lui-même est chargé à ce moment-là par app.js).
+  if (video.dataset.poster && !video.getAttribute('poster')) video.setAttribute('poster', video.dataset.poster);
   let visible = false, userPaused = false;
   function load() { if (!video.getAttribute('src')) video.src = src; }
   function label() {

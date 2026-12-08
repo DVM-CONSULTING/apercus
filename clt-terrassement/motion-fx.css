@@ -6,8 +6,9 @@
 @keyframes hero-word{from{opacity:0;transform:translateY(.45em) skewY(4deg);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 .hero-editorial>p{animation:hero-word .9s cubic-bezier(.2,.75,.15,1) .65s both}
 
-/* Transitions entre sections : les blocs montent et s'éclairent en entrant, à l'aller comme au retour */
-[data-reveal]{opacity:calc(.12 + .88 * var(--reveal, 1));transform:translate3d(0,calc((1 - var(--reveal, 1)) * 56px),0)}
+/* Transitions entre sections : les blocs montent en entrant, à l'aller comme au retour. Jamais d'opacité réduite :
+   le texte reste lisible (et son contraste mesurable) à chaque instant, seul le déplacement est animé. */
+[data-reveal]{transform:translate3d(0,calc((1 - var(--reveal, 1)) * 56px),0)}
 .journey,.earthworks-section,.networks-section,.services,.news,.company,.contact{box-shadow:0 -34px 60px -26px #000a}
 
 /* Transport : poussière, phare, gyrophare */
@@ -424,7 +425,7 @@ body.motion-reduced .scene-service-contact .scene-service-more .icon-arrow{anima
 .nav a{display:inline-flex;justify-content:center;min-width:24px}
 
 /* Du terrain. Du concret. : un fil rouge relie 01 → 02 → 03 ; chaque point arrive à son tour
-   (trait, numéro, titre puis texte), piloté par le défilement et réversible (reveal.js). */
+   (trait, numéro, titre puis texte, par un léger glissement : le texte reste à pleine opacité), piloté par le défilement et réversible (reveal.js). */
 .company-points{position:relative;padding-left:22px}
 .company-points::before,.company-points::after{content:'';position:absolute;left:0;top:0;bottom:0;width:2px}
 .company-points::before{background:var(--accent-halo)}
@@ -432,9 +433,9 @@ body.motion-reduced .scene-service-contact .scene-service-more .icon-arrow{anima
 .company-points article{position:relative;border-top-color:transparent}
 .company-points article::before{content:'';position:absolute;left:0;right:0;top:-1px;height:1px;background:#c9c6c3;transform-origin:left;transform:scaleX(var(--reveal,1))}
 .company-points article::after{content:'';position:absolute;left:-26px;top:31px;width:10px;height:10px;border-radius:50%;background:var(--accent-clair);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent-clair) 14%,transparent);transform:scale(clamp(0,(var(--reveal,1) - .25) * 3,1))}
-.company-points article>.mono{display:inline-block;opacity:var(--reveal,1);transform:translateX(calc((1 - var(--reveal,1)) * -18px))}
-.company-points article h3{opacity:clamp(0,(var(--reveal,1) - .15) / .55,1);transform:translateY(calc((1 - clamp(0,(var(--reveal,1) - .15) / .55,1)) * 22px))}
-.company-points article p{opacity:clamp(0,(var(--reveal,1) - .35) / .55,1);transform:translateY(calc((1 - clamp(0,(var(--reveal,1) - .35) / .55,1)) * 16px))}
+.company-points article>.mono{display:inline-block;transform:translateX(calc((1 - var(--reveal,1)) * -18px))}
+.company-points article h3{transform:translateY(calc((1 - clamp(0,(var(--reveal,1) - .15) / .55,1)) * 22px))}
+.company-points article p{transform:translateY(calc((1 - clamp(0,(var(--reveal,1) - .35) / .55,1)) * 16px))}
 /* La photo de la flotte s'ouvre comme un rideau, de gauche à droite */
 .company-fleet>a{clip-path:inset(0 calc((1 - var(--reveal,1)) * 100%) 0 0)}
 @media(max-width:720px){.company-points{padding-left:18px}.company-points article::after{left:-22px;top:27px}}

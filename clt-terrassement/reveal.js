@@ -1,6 +1,7 @@
-/* Transitions entre les sections : chaque bloc marqué [data-reveal] monte et s'éclaire en entrant dans
-   l'écran, et redescend en remontant (réversible, piloté par le défilement). Rien sans JavaScript :
-   la valeur par défaut est « visible ». Animations réduites : tout reste en place. */
+/* Transitions entre les sections : chaque bloc marqué [data-reveal] monte en entrant dans l'écran, et redescend
+   en remontant (réversible, piloté par le défilement). Le texte reste à pleine opacité : il est lisible (et
+   contrasté) à chaque instant, seul le déplacement est animé. Rien sans JavaScript : la valeur par défaut est
+   « en place ». Animations réduites : tout reste en place. Premier calcul à la première image, pas au chargement. */
 (function (root) {
   'use strict';
   const clamp = n => Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 1;
@@ -31,5 +32,5 @@
   addEventListener('resize', request, { passive: true });
   media.addEventListener('change', request);
   new MutationObserver(request).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  paint();
+  request();
 })(typeof globalThis === 'undefined' ? this : globalThis);

@@ -1,13 +1,14 @@
-/* Camera motion on the authentic photograph; no generated frames. */
+/* Camera motion on the authentic photograph; no generated frames.
+   La respiration démarre une fois la page chargée et au repos (ou dès le premier défilement) : le premier rendu de la photo reste immédiat. */
 (() => {
   const hero = document.querySelector('.hero-photographic');
   const image = hero?.querySelector('.hero-photograph img');
   if (!image) return;
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   const dialog = document.querySelector('#photo-dialog');
-  let visible = false, frame = 0, last = 0, elapsed = 0, progress = 0;
+  let visible = false, ready = false, frame = 0, last = 0, elapsed = 0, progress = 0;
   const blocked = () => media.matches || document.body.classList.contains('motion-reduced');
-  const running = () => visible && !blocked() && !document.hidden && !dialog?.open;
+  const running = () => ready && visible && !blocked() && !document.hidden && !dialog?.open;
   function paint(time) {
     frame = 0;
     if (!running()) { last = 0; return; }
@@ -40,5 +41,9 @@
   if (dialog) new MutationObserver(sync).observe(dialog, { attributes: true, attributeFilter: ['open'] });
   media.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
+  const start = () => { if (ready) return; ready = true; sync(); };
+  addEventListener('scroll', start, { once: true, passive: true });
+  const idle = () => (window.requestIdleCallback ? requestIdleCallback(start, { timeout: 3000 }) : setTimeout(start, 1200));
+  if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
   sync();
 })();
