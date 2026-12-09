@@ -1,0 +1,1 @@
+import{bs as e}from"./index-CXnvLoXn.js";import{d as n}from"./index-ej2g66JG.js";function s(r){return e(async()=>{if(!r)return null;const u=await n.chantiers.lire(r);return u&&!u.supprimeLe?u:null},[r])}function l(r){return e(async()=>r?await n.medias.lire(r)??null:null,[r])}export{l as a,s as u};
