@@ -17,17 +17,36 @@
   const blocks = Array.from(document.querySelectorAll('[data-reveal], [data-step-reveal]'));
   if (!blocks.length) return;
   const media = matchMedia('(prefers-reduced-motion: reduce)');
-  let frame = 0;
+  const proches = new Set();
+  let frame = 0, etaitReduit = false;
   function paint() {
     frame = 0;
     const still = media.matches || document.body.classList.contains('motion-reduced');
+    if (still) {
+      if (!etaitReduit) blocks.forEach(block => block.style.setProperty('--reveal', '1'));
+      etaitReduit = true;
+      return;
+    }
+    etaitReduit = false;
     const h = innerHeight;
-    blocks.forEach(block => {
-      const value = still ? 1 : amount(block.getBoundingClientRect().top, h);
-      block.style.setProperty('--reveal', value.toFixed(3));
-    });
+    const aMesurer = [...proches];
+    const valeurs = aMesurer.map(block => amount(block.getBoundingClientRect().top, h));
+    aMesurer.forEach((block, i) => block.style.setProperty('--reveal', valeurs[i].toFixed(3)));
   }
   const request = () => { if (!frame) frame = requestAnimationFrame(paint); };
+  if ('IntersectionObserver' in window) {
+    // Les éléments lointains gardent leur position. Les mesurer ouvrirait leurs sections avant le défilement.
+    const observateur = new IntersectionObserver(entrees => {
+      entrees.forEach(entree => {
+        if (entree.isIntersecting) proches.add(entree.target);
+        else proches.delete(entree.target);
+      });
+      request();
+    }, { rootMargin: '20% 0px 20% 0px' });
+    blocks.forEach(block => observateur.observe(block));
+  } else {
+    blocks.forEach(block => proches.add(block));
+  }
   addEventListener('scroll', request, { passive: true });
   addEventListener('resize', request, { passive: true });
   media.addEventListener('change', request);

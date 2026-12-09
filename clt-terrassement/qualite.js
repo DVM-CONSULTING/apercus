@@ -10,15 +10,22 @@
 
   // 1. Apparition au défilement (éléments marqués data-r)
   var blocs = Array.prototype.slice.call(d.querySelectorAll('[data-r]'));
-  // Mesures à la première image (pas pendant le chargement : aucun recalcul forcé de la mise en page au démarrage).
-  if (blocs.length && 'IntersectionObserver' in window && !reduit) requestAnimationFrame(function () {
-    blocs.forEach(function (b) { if (b.getBoundingClientRect().top < hauteur() * 0.96) b.classList.add('r-in'); });
-    root.classList.add('js');
+  // L’observateur fournit les positions sans imposer un nouveau calcul de la page pour chaque bloc.
+  if (blocs.length && 'IntersectionObserver' in window && !reduit) {
+    var premierPassage = true;
     var io = new IntersectionObserver(function (entrees) {
-      entrees.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('r-in'); io.unobserve(x.target); } });
+      var bord = hauteur() * 0.96;
+      entrees.forEach(function (x) {
+        if (x.isIntersecting || (premierPassage && x.boundingClientRect.top < bord)) {
+          x.target.classList.add('r-in');
+          io.unobserve(x.target);
+        }
+      });
+      if (premierPassage) root.classList.add('js');
+      premierPassage = false;
     }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
-    blocs.forEach(function (b) { if (!b.classList.contains('r-in')) io.observe(b); });
-  });
+    blocs.forEach(function (b) { io.observe(b); });
+  }
 
   // 2. Bouton « Devis » flottant : visible après le premier écran, caché devant les appels au devis
   var flottant = d.querySelector('[data-devis-flottant]');

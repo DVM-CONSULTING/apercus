@@ -28,7 +28,7 @@ function charger(nom) {
   return charges[nom];
 }
 const chargerTous = noms => Promise.all(noms.map(charger));
-/** Prépare chaque section (une seule fois) quand elle arrive à moins d'un écran et demi. */
+/* Prépare chaque section une seule fois, un peu avant qu’elle entre dans l’écran. */
 /** Les illustrations d'une scène (SVG <image data-href>) ne sont demandées qu'à son approche. */
 function poserImages(section) {
   $$('image[data-href]', section).forEach(image => { image.setAttribute('href', image.dataset.href); image.removeAttribute('data-href'); });
@@ -43,7 +43,7 @@ function aApproche(plan) {
     const action = actions.get(entry.target);
     poserImages(entry.target);
     if (action) action();
-  }), { rootMargin: '150% 0px 150% 0px' });
+  }), { rootMargin: '60% 0px 60% 0px' });
   actions.forEach((_, el) => observer.observe(el));
 }
 

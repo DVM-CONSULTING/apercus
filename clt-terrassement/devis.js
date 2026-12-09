@@ -37,11 +37,14 @@
 
   function expedier(endpoint, options) {
     var fichiers = photos ? Array.from(photos.files || []) : [];
-    if (!fichiers.length) return window.fetch(endpoint, options);
-    var corps = new FormData();
-    options.body.forEach(function (contenu, nom) { corps.append(nom, contenu); });
-    fichiers.forEach(function (fichier) { corps.append('photos', fichier); });
-    return window.fetch(endpoint, { method: options.method, headers: options.headers, body: corps });
+    options.signal = AbortSignal.timeout(fichiers.length ? 60000 : 15000);
+    if (fichiers.length) {
+      var corps = new FormData();
+      options.body.forEach(function (contenu, nom) { corps.append(nom, contenu); });
+      fichiers.forEach(function (fichier) { corps.append('photos', fichier); });
+      options.body = corps;
+    }
+    return window.fetch(endpoint, options);
   }
 
   function montrer(texte, ok) {
@@ -51,7 +54,10 @@
     retour.scrollIntoView({ block: 'nearest' });
   }
 
-  function preparerCourriel() {
+  function preparerCourriel(erreur) {
+    var alerte = $('[data-repli-erreur]');
+    alerte.textContent = erreur || '';
+    alerte.hidden = !erreur;
     var lignes = [
       'Bonjour CLT Terrassement,', '', 'Je souhaite un devis.', '',
       'Nom : ' + valeur('nom'), 'E-mail : ' + valeur('email'),
@@ -112,6 +118,7 @@
     retour.hidden = true;
     if (form.dataset.endpoint && window.bdFormulaire) {
       envoi.disabled = true;
+      montrer("Envoi de la demande en cours…", true);
       if (!cle && window.crypto && window.crypto.randomUUID) cle = window.crypto.randomUUID();
       if (cle) champTechnique('_id', cle);
       champTechnique('_page', location.pathname);
@@ -123,19 +130,21 @@
       window.bdFormulaire.envoyer(form, expedier).then(function (resultat) {
         envoi.disabled = false;
         if (resultat.ok) {
-          montrer('Merci, votre demande est bien partie. CLT Terrassement vous répond par e-mail.', true);
+          montrer('Merci, votre demande a été reçue. CLT Terrassement vous répond par e-mail.', true);
           if (modification === version) {
             form.reset();
             cle = null;
             if (ts) ts.value = String(Date.now());
           }
         } else {
-          montrer((resultat.erreurs.join(' ') || 'La réception par le serveur n’a pas pu être confirmée.') + ' Vous pouvez envoyer la demande préparée par e-mail.', false);
-          preparerCourriel();
+          var erreur = resultat.erreurs.join(' ') || 'Le site n’a pas pu confirmer la réception de votre demande.';
+          montrer(erreur + ' Réessayez ou envoyez la demande par e-mail.', false);
+          preparerCourriel(erreur);
         }
       });
       return;
     }
+    if (typeof window.bdFormFailed === 'function') window.bdFormFailed(form.dataset.bdForm);
     preparerCourriel();
   });
 

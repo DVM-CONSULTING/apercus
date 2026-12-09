@@ -633,3 +633,15 @@ body.motion-reduced .p-hero .ph-media img{transform:none}
 .p-section--clair .faq-liste{border-color:#bdb4b1}.p-section--clair .faq-liste details{border-color:#bdb4b1}
 .devis-form fieldset.etape-form>legend{float:left;width:100%}
 .devis-form fieldset.etape-form>legend+*{clear:both}
+
+/* Fiches de chantier */
+.filtres-chantiers{display:flex;flex-wrap:wrap;gap:16px;margin:24px 0 12px}
+.filtres-chantiers[hidden],.fiche-chantier[hidden]{display:none}
+.filtres-chantiers label{display:grid;gap:6px;max-width:100%;font-weight:700}
+.filtres-chantiers select{appearance:auto;min-height:44px;max-width:100%;padding:8px 12px;border:1px solid #8c8184;background:#fff;color:var(--ink);font:inherit}
+.fiche-chantier img,.photos-chantier img{display:block;width:100%;height:auto}
+.fiche-chantier h3 a{overflow-wrap:anywhere}
+#par-commune .fiche-chantier h3 a{display:inline-block;min-height:44px;color:#fff}
+#par-commune .fiche-chantier h3 a:hover{color:var(--accent-clair)}
+#par-commune .text-link{color:var(--ink)}
+#par-commune .text-link:hover{color:var(--accent-fonce)}
