@@ -1,0 +1,1 @@
+import{Q as s,H as e,D as t,S as a,J as o,O as d,K as i,U as p,F as r}from"./index-BFRvwmsU.js";const c={clients:r,chantiers:t,visites:p,medias:i,notes:d,ouvrages:s,devis:e,factures:o,relances:a};export{c as d};
