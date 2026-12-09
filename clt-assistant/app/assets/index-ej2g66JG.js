@@ -1,1 +1,0 @@
-import{cH as s,cI as e,cJ as t,cK as a,cL as o,cM as c,cN as d,cO as i,cP as p}from"./index-CXnvLoXn.js";const n={clients:p,chantiers:t,visites:i,medias:d,notes:c,ouvrages:s,devis:e,factures:o,relances:a};export{n as d};
