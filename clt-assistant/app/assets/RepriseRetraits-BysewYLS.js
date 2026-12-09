@@ -1,0 +1,1 @@
+import{r as t}from"./vendeur-react-Dj7mFkzv.js";import{a$ as e}from"./index-DtbdTx4t.js";import{armerRepriseRetraits as s,messageRetraitsConfirmes as o}from"./file-retraits-mV_-waB-.js";import"./vendeur-mouvement-B53RZxIG.js";import"./vendeur-routeur-CmB1wbdQ.js";function n(){return t.useEffect(()=>{s(r=>e({message:o(r),ton:"succes"}))},[]),null}export{n as default};

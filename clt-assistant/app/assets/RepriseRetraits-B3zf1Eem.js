@@ -1,1 +1,0 @@
-import{r as t}from"./vendeur-react-Dj7mFkzv.js";import{a$ as e}from"./index-BFRvwmsU.js";import{a as s,m as a}from"./file-retraits-CTQO90gG.js";import"./vendeur-mouvement-B53RZxIG.js";import"./vendeur-routeur-CmB1wbdQ.js";function n(){return t.useEffect(()=>{s(r=>e({message:a(r),ton:"succes"}))},[]),null}export{n as default};
