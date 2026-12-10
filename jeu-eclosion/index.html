@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Éclosion</title>
+<meta name="claude:search" content="Éclosion est un jeu d'arcade de réaction en chaîne dans un jardin de nuit. Le joueur touche l'écran une seule fois par niveau pour faire éclore une fleur lumineuse ; chaque graine lumineuse qu'elle touche éclot à son tour, en cascade, avec des notes de musique qui montent. Ambiance néon douce, niveaux de plus en plus durs, étoiles et record à battre.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, magique, gratifiant — un jardin qui s'illumine la nuit
+   IDEA: un feu d'artifice de fleurs : un seul geste, une cascade de lumière
+   PICTURE: le jardin plein écran, graines lumineuses qui dérivent, fleurs qui éclosent
+   COLOUR and TYPE: nuit indigo profond, accents rose, menthe, or ; Fredoka arrondie
+   LAYOUT: plein écran, HUD discret en haut, cartes centrées pour début/fin de niveau */
+:root{color-scheme:dark;--bg:#0b0a24;--ink:#f4f1ff;--mute:#a9a3d6;--gold:#ffd35c;--pink:#ff6fb5;--mint:#5cf2c8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 Fredoka,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+.hud{position:fixed;top:0;left:0;right:0;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:14px max(4vw,14px);pointer-events:none;font-weight:600}
+.hud .lv{font-size:20px}.hud .sc{font-size:20px;text-align:right}
+.hud small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.goal{flex:1;max-width:340px;text-align:center}
+.bar{height:10px;border-radius:6px;background:#ffffff1a;overflow:hidden;margin-top:6px;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--mint),var(--gold));border-radius:6px;transition:width .15s}
+.bar.ok i{background:linear-gradient(90deg,var(--gold),var(--pink))}
+.ov{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:#07061acc;backdrop-filter:blur(3px);transition:opacity .3s}
+.ov.hide{opacity:0;pointer-events:none}
+.card{width:min(420px,100%);text-align:center;padding:30px 26px;border-radius:26px;background:linear-gradient(160deg,#211d55,#15123a);box-shadow:0 20px 60px #0008,inset 0 1px 0 #ffffff22}
+.card h1{font-size:clamp(40px,10vw,56px);line-height:1.05;margin:0 0 8px;background:linear-gradient(90deg,var(--mint),var(--gold),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.card h2{font-size:32px;margin:0 0 6px}
+.card p{color:var(--mute);margin:8px 0 18px}
+.stars{font-size:40px;letter-spacing:6px;margin:4px 0 6px;color:#ffffff2a}
+.stars b{color:var(--gold);font-weight:400;text-shadow:0 0 18px #ffd35c99}
+.btn{font:700 20px Fredoka,sans-serif;color:#1a1240;border:0;border-radius:999px;padding:14px 34px;min-height:52px;background:linear-gradient(90deg,var(--mint),var(--gold));cursor:pointer;box-shadow:0 8px 24px #5cf2c844;transition:transform .1s}
+.btn:active{transform:scale(.95)}.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn.ghost{background:none;color:var(--mute);box-shadow:none;font-size:16px;padding:10px 20px}
+.how{display:grid;gap:8px;text-align:left;margin:0 auto 20px;max-width:300px;color:var(--ink)}
+.how div{display:flex;gap:12px;align-items:center}
+.how span{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#1a1240;background:var(--mint)}
+.toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-weight:700;font-size:clamp(34px,9vw,64px);pointer-events:none;white-space:nowrap;opacity:0;text-shadow:0 0 30px currentColor}
+.toast.go{animation:pop 1s ease-out}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1;transform:translate(-50%,-60%) scale(1)}100%{opacity:0;transform:translate(-50%,-75%) scale(1)}}
+.hint{position:fixed;bottom:22px;left:0;right:0;text-align:center;color:var(--mute);pointer-events:none;transition:opacity .4s}
+.snd{position:fixed;right:12px;bottom:12px;width:44px;height:44px;border-radius:50%;border:0;background:#ffffff14;color:var(--ink);font-size:18px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.toast.go{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <div class="lv">Niveau <span id="lv">1</span><small id="best">Record : niveau 1</small></div>
+  <div class="goal"><span id="gtxt">0 / 4</span><small>graines à faire éclore</small><div class="bar" id="bar"><i id="fill"></i></div></div>
+  <div class="sc"><span id="sc">0</span><small>points</small></div>
+</div>
+<div class="hint" id="hint">Touche le jardin une seule fois…</div>
+<div class="toast" id="toast"></div>
+<button class="snd" id="snd" aria-label="Couper le son">♪</button>
+
+<div class="ov" id="ov">
+  <div class="card" id="card"></div>
+</div>
+
+<script>
+{
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let W,H,S,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);S=Math.max(.6,Math.min(1.25,Math.sqrt(W*H)/760));makeSky()}
+let sky=[];function makeSky(){sky=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.2,t:Math.random()*6}))}
+addEventListener('resize',resize);resize();
+
+/* ---------- sauvegarde ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('eclosion.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('eclosion.'+k,JSON.stringify(v))}catch(e){}}};
+let best=store.get('best',1),muted=store.get('muted',false),total=store.get('total',0);
+
+/* ---------- son ---------- */
+let ac=null;
+function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
+const SCALE=[0,2,4,7,9];
+function note(i,vol=.18,type='sine'){if(!ac||muted)return;const st=SCALE[i%5]+12*Math.floor(i/5);const f=330*Math.pow(2,Math.min(st,36)/12);const t=ac.currentTime;
+  const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.65);
+  const o2=ac.createOscillator(),g2=ac.createGain();o2.type='triangle';o2.frequency.value=f*2;g2.gain.setValueAtTime(vol*.3,t);g2.gain.exponentialRampToValueAtTime(.001,t+.25);o2.connect(g2).connect(ac.destination);o2.start(t);o2.stop(t+.3)}
+function chord(ok){if(!ac||muted)return;(ok?[0,4,7,12]:[0,3,6]).forEach((s,k)=>setTimeout(()=>{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=262*Math.pow(2,s/12);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1)},k*90))}
+function thump(){if(!ac||muted)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(40,t+.3);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.4)}
+$('snd').onclick=e=>{e.stopPropagation();muted=!muted;store.set('muted',muted);$('snd').textContent=muted?'×':'♪';$('snd').setAttribute('aria-label',muted?'Activer le son':'Couper le son')};
+$('snd').textContent=muted?'×':'♪';
+
+/* ---------- état du jeu ---------- */
+const HUES=[330,170,45,265,195];
+let level=1,score=0,orbs=[],blooms=[],parts=[],phase='menu',popped=0,target=0,chain=0,shake=0,slow=1,lvScore=0,hover=null;
+
+function setup(L){
+  const R=70*S,area=W*(H-80);
+  const n=Math.max(14,Math.min(110,Math.round(area/(Math.PI*R*R)*(1.2+L*.1))));
+  target=Math.min(n,Math.ceil(n*Math.min(.14+L*.06,.88)));
+  orbs=[];blooms=[];parts=[];popped=0;chain=0;lvScore=0;
+  const pad=30*S,top=80;
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2,sp=(18+Math.random()*30+L*1.5)*S;
+    const gold=L>=2&&Math.random()<.07;
+    orbs.push({x:pad+Math.random()*(W-pad*2),y:top+Math.random()*(H-top-pad),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:(gold?9:7)*S,hue:gold?48:HUES[i%5],gold,alive:true,ph:Math.random()*6});
+  }
+  updHud();
+}
+function updHud(){$('lv').textContent=level;$('sc').textContent=score.toLocaleString('fr-FR');$('gtxt').textContent=popped+' / '+target;$('fill').style.width=Math.min(100,popped/target*100)+'%';$('bar').classList.toggle('ok',popped>=target);$('best').textContent='Record : niveau '+best}
+
+function bloom(x,y,hue,big,player){blooms.push({x,y,hue,r:0,max:(player?72:big?110:70)*S,t:0,grow:.32,hold:player?1.1:1.25,fade:.45,rot:Math.random()*6,player})}
+function burst(x,y,hue,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=(60+Math.random()*220)*S;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.6+Math.random()*.6,t:0,hue,r:(1.5+Math.random()*2.5)*S})}}
+
+const CHEERS=[[6,'Joli !','#5cf2c8'],[12,'Superbe !','#ffd35c'],[20,'Magique !','#ff6fb5'],[30,'Incroyable !','#b49cff'],[45,'LÉGENDAIRE !','#ffffff']];
+function toast(txt,col){const t=$('toast');t.textContent=txt;t.style.color=col;t.classList.remove('go');void t.offsetWidth;t.classList.add('go')}
+
+function pop(o,by){
+  o.alive=false;popped++;chain++;
+  const pts=10*chain*(o.gold?3:1);lvScore+=pts;score+=pts;
+  bloom(o.x,o.y,o.hue,o.gold);burst(o.x,o.y,o.hue,o.gold?28:12);
+  note(chain-1,o.gold?.22:.16);
+  texts.push({x:o.x,y:o.y,t:0,txt:'+'+pts,hue:o.hue});
+  shake=Math.min(shake+(o.gold?6:1.5),12);
+  for(const c of CHEERS)if(chain===c[0]){toast(c[1],c[2]);thump();slow=.45;shake=12}
+  if(popped===target){note(chain+4,.2,'triangle')}
+  updHud();
+}
+let texts=[];
+
+/* ---------- interaction ---------- */
+function tap(x,y){
+  audio();
+  if(phase!=='aim')return;
+  if(y<70)return;
+  phase='chain';$('hint').style.opacity=0;
+  bloom(x,y,0,false,true);burst(x,y,0,20);thump();
+}
+cv.addEventListener('pointerdown',e=>{tap(e.clientX,e.clientY)});
+cv.addEventListener('pointermove',e=>{hover=e.pointerType==='mouse'?{x:e.clientX,y:e.clientY}:null});
+cv.addEventListener('pointerleave',()=>hover=null);
+
+/* ---------- écrans ---------- */
+function show(html){$('card').innerHTML=html;$('ov').classList.remove('hide');const b=$('card').querySelector('.btn');if(b)setTimeout(()=>b.focus(),50)}
+function hide(){$('ov').classList.add('hide')}
+function start(L){audio();level=L;setup(L);hide();phase='aim';$('hint').style.opacity=1;$('hint').textContent=L===1?'Touche le jardin une seule fois…':'Fais éclore '+target+' graines sur '+orbs.length}
+function menu(){
+  phase='menu';setup(1);
+  show(`<h1>Éclosion</h1><p>Un seul geste. Une cascade de lumière.</p>
+  <div class="how"><div><span>1</span>Touche le jardin : une fleur s'ouvre.</div><div><span>2</span>Chaque graine touchée éclot à son tour…</div><div><span>3</span>…et ainsi de suite. Vise la plus grande chaîne !</div></div>
+  <button class="btn" id="go">Jouer</button>${best>1?`<br><button class="btn ghost" id="cont">Reprendre au niveau ${best}</button>`:''}`);
+  $('go').onclick=()=>{score=0;start(1)};
+  if($('cont'))$('cont').onclick=()=>{score=0;start(best)};
+}
+function result(){
+  phase='result';
+  const ok=popped>=target,ratio=popped/orbs.length;
+  const st=ok?(ratio>=.95?3:ratio>=Math.min(.98,target/orbs.length+.15)?2:1):0;
+  total+=popped;store.set('total',total);
+  if(ok&&level+1>best){best=level+1;store.set('best',best)}
+  chord(ok);updHud();
+  const stars=[0,1,2].map(i=>i<st?'<b>★</b>':'★').join('');
+  setTimeout(()=>{
+    if(ok){show(`<h2>Niveau ${level} réussi</h2><div class="stars">${stars}</div><p>${popped} graines sur ${orbs.length} · plus longue chaîne ${chain} · +${lvScore.toLocaleString('fr-FR')} points</p><button class="btn" id="nx">Niveau ${level+1}</button><br><button class="btn ghost" id="rt">Rejouer pour 3 étoiles</button>`);
+      $('nx').onclick=()=>start(level+1);$('rt').onclick=()=>{score-=lvScore;start(level)}}
+    else{show(`<h2>Presque !</h2><div class="stars">${stars}</div><p>${popped} sur ${target} graines. Il en manquait ${target-popped}.<br>Astuce : vise là où les graines sont serrées.</p><button class="btn" id="rt">Réessayer</button><br><button class="btn ghost" id="mn">Menu</button>`);
+      $('rt').onclick=()=>{score-=lvScore;start(level)};$('mn').onclick=menu}
+  },650);
+}
+addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!$('ov').classList.contains('hide')){const b=$('card').querySelector('.btn');if(b&&document.activeElement!==b){e.preventDefault();b.click()}}});
+
+/* ---------- dessin ---------- */
+function flower(b,a){
+  const r=b.r;ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.rot);
+  const col=b.player?'255,255,255':null;
+  const fill=h=>col?`rgba(${col},${h})`:`hsla(${b.hue},95%,65%,${h})`;
+  ctx.fillStyle=fill(.10*a);ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
+  ctx.strokeStyle=fill(.5*a);ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle=fill(.22*a);
+  for(let i=0;i<6;i++){ctx.rotate(Math.PI/3);ctx.beginPath();ctx.ellipse(0,r*.48,r*.2,r*.46,0,0,7);ctx.fill()}
+  ctx.fillStyle=fill(.8*a);ctx.beginPath();ctx.arc(0,0,r*.12,0,7);ctx.fill();
+  ctx.restore();
+}
+let last=performance.now(),T=0;
+function frame(now){
+  let dt=Math.min(.05,(now-last)/1000);last=now;
+  slow+=(1-slow)*Math.min(1,dt*2.5);dt*=slow;T+=dt;
+
+  /* fond */
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b0a24');g.addColorStop(1,'#1a1243');
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(const s of sky){ctx.fillStyle=`rgba(255,255,255,${.25+.25*Math.sin(T*1.3+s.t)})`;ctx.fillRect(s.x,s.y,s.r,s.r)}
+  const sx=(Math.random()-.5)*shake,sy=(Math.random()-.5)*shake;shake*=Math.pow(.02,dt);
+  ctx.translate(sx,sy);
+  ctx.globalCompositeOperation='lighter';
+
+  /* graines */
+  for(const o of orbs){if(!o.alive)continue;
+    o.x+=o.vx*dt;o.y+=o.vy*dt;
+    if(o.x<o.r){o.x=o.r;o.vx=Math.abs(o.vx)}if(o.x>W-o.r){o.x=W-o.r;o.vx=-Math.abs(o.vx)}
+    if(o.y<70){o.y=70;o.vy=Math.abs(o.vy)}if(o.y>H-o.r){o.y=H-o.r;o.vy=-Math.abs(o.vy)}
+    const pul=1+.12*Math.sin(T*4+o.ph);
+    const gr=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r*3.2*pul);
+    gr.addColorStop(0,`hsla(${o.hue},100%,75%,.55)`);gr.addColorStop(1,`hsla(${o.hue},100%,60%,0)`);
+    ctx.fillStyle=gr;ctx.beginPath();ctx.arc(o.x,o.y,o.r*3.2*pul,0,7);ctx.fill();
+    ctx.fillStyle=`hsl(${o.hue},100%,${o.gold?80:78}%)`;ctx.beginPath();ctx.arc(o.x,o.y,o.r*.75,0,7);ctx.fill();
+    if(o.gold){ctx.strokeStyle='rgba(255,230,140,.8)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(o.x,o.y,o.r*1.6+Math.sin(T*6)*2,0,7);ctx.stroke()}
+  }
+
+  /* fleurs */
+  for(let i=blooms.length-1;i>=0;i--){const b=blooms[i];b.t+=dt;b.rot+=dt*.6;
+    let a=1;
+    if(b.t<b.grow){const k=b.t/b.grow;b.r=b.max*(1-Math.pow(1-k,3))*1.08}
+    else if(b.t<b.grow+b.hold){b.r=b.max*(1+.04*Math.sin((b.t-b.grow)*8)*Math.exp(-(b.t-b.grow)*3))}
+    else{const k=(b.t-b.grow-b.hold)/b.fade;a=1-k;b.r=b.max*(1-k*.5)}
+    if(a<=0){blooms.splice(i,1);continue}
+    if(a>.35)for(const o of orbs){if(o.alive){const dx=o.x-b.x,dy=o.y-b.y,rr=b.r+o.r;if(dx*dx+dy*dy<rr*rr)pop(o,b)}}
+    flower(b,a);
+  }
+
+  /* particules */
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;if(p.t>p.life){parts.splice(i,1);continue}
+    p.vx*=Math.pow(.15,dt);p.vy*=Math.pow(.15,dt);p.vy+=40*S*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    const a=1-p.t/p.life;ctx.fillStyle=p.hue?`hsla(${p.hue},100%,75%,${a})`:`rgba(255,255,255,${a})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r*a+.5,0,7);ctx.fill()}
+
+  ctx.globalCompositeOperation='source-over';
+  /* points flottants */
+  ctx.textAlign='center';ctx.font=`600 ${Math.round(14*S+4)}px Fredoka,sans-serif`;
+  for(let i=texts.length-1;i>=0;i--){const t=texts[i];t.t+=dt;if(t.t>.9){texts.splice(i,1);continue}
+    ctx.fillStyle=`hsla(${t.hue},100%,85%,${1-t.t/.9})`;ctx.fillText(t.txt,t.x,t.y-14-t.t*40*S)}
+
+  /* viseur souris */
+  if(phase==='aim'&&hover&&hover.y>70){ctx.strokeStyle='rgba(255,255,255,.35)';ctx.setLineDash([5,7]);ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(hover.x,hover.y,72*S,0,7);ctx.stroke();ctx.setLineDash([])}
+
+  if(phase==='chain'&&blooms.length===0)result();
+  requestAnimationFrame(frame);
+}
+window.__dbg=()=>({popped,n:orbs.length,target,phase});
+menu();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
