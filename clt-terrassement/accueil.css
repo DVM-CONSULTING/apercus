@@ -153,3 +153,69 @@ body.motion-reduced .hero-topo path,body.motion-reduced .hero-mot-acc,body.motio
   .company .company-fleet img{aspect-ratio:16/9}
   .company .location-line{margin-top:24px;padding-top:16px}
 }
+/* ---- Section 01 « Ce que nous faisons » (10 décembre 2026, relecture de David sur iPhone) ----
+   Fond noir : elle prolonge le premier écran ; la route, sur fond clair, fait la rupture juste après.
+   Une colonne sur téléphone ; sur ordinateur : titre et actions à gauche, photo à droite, cinq prestations en ligne dessous. */
+.savoir-faire{background:var(--ink);color:#fff;border-top:1px solid var(--line)}
+.savoir-faire .section-label{color:#cfc6c8}
+.sf-grille{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"tete photo" "pied photo" "liste liste";gap:36px clamp(32px,5vw,96px);margin-top:56px;align-items:start}
+.sf-tete{grid-area:tete}
+.sf-photo{grid-area:photo;margin:0}
+.sf-liste{grid-area:liste}
+.sf-pied{grid-area:pied;align-self:end}
+.sf-lead{margin-top:28px;max-width:28ch;font-size:clamp(19px,1.75vw,27px);line-height:1.32;font-weight:500;letter-spacing:-.025em;color:#f1ecec}
+.sf-photo .cadre{display:block;position:relative;overflow:hidden;aspect-ratio:4/3;background:#1a1112}
+.sf-photo .cadre::after{content:'';position:absolute;inset:0;border:1px solid rgba(255,255,255,.14);pointer-events:none}
+.sf-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:42% 62%;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.sf-photo .cadre:hover img{transform:scale(1.03)}
+.sf-photo figcaption{margin-top:12px;font-size:10px;letter-spacing:.08em;color:#b6adaf}
+.sf-liste{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.22)}
+.sf-liste li{display:flex;flex-direction:column;gap:14px;padding:26px 22px 4px;border-left:1px solid rgba(255,255,255,.12)}
+.sf-liste li:first-child{border-left:0;padding-left:0}
+.sf-n{font-size:12px;letter-spacing:.06em;color:var(--accent-clair)}
+.savoir-faire .sf-ic{width:30px;height:30px;stroke:#fff;stroke-width:1.5}
+.sf-txt strong{display:block;font-size:19px;font-weight:800;line-height:1.15;letter-spacing:-.025em}
+.sf-txt>span{display:block;margin-top:6px;font-size:15px;line-height:1.5;color:#d6cfd0}
+.sf-atout{display:flex;align-items:flex-start;gap:16px;padding:4px 0 4px 18px;border-left:3px solid var(--accent);font-size:17px;line-height:1.5;color:#e8e0e0;max-width:46ch}
+.sf-atout strong{color:#fff;font-weight:800}
+.savoir-faire .sf-atout-ic{width:32px;height:32px;margin-top:2px;stroke:var(--accent-clair);stroke-width:1.5}
+.sf-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.sf-actions .button{min-height:56px;padding:0 22px;gap:16px;font-size:15px;font-weight:700!important}
+.savoir-faire .sf-tel{justify-content:flex-start;gap:12px;background:#fff;color:var(--ink)}
+.savoir-faire .sf-tel .ic{width:20px;height:20px;stroke:var(--accent);stroke-width:2}
+.savoir-faire .sf-tel:hover{background:var(--accent-doux);color:var(--ink)}
+.savoir-faire .sf-lien{margin-top:20px;color:#fff;border-bottom-color:rgba(255,255,255,.35);font-size:14px;gap:18px}
+.savoir-faire .sf-lien:hover{color:var(--accent-clair)}
+.savoir-faire a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:1100px){.sf-liste li{padding:22px 14px 4px}.sf-txt strong{font-size:17px}.sf-txt>span{font-size:14px}}
+@media(max-width:900px){
+  .sf-grille{grid-template-columns:minmax(0,1fr);grid-template-areas:"tete" "photo" "liste" "pied";gap:28px;margin-top:28px}
+  .sf-lead{margin-top:16px;font-size:19px}
+  .sf-photo{margin:0 calc(-1 * var(--gutter))}
+  .sf-photo .cadre::after{border-width:1px 0}
+  .sf-photo figcaption{padding:0 var(--gutter)}
+  .sf-liste{grid-template-columns:minmax(0,1fr);margin-top:0}
+  .sf-liste li{display:grid;grid-template-columns:28px 30px minmax(0,1fr);align-items:start;gap:0 14px;padding:13px 0;border-left:0;border-bottom:1px solid rgba(255,255,255,.12)}
+  .sf-liste li:first-child{padding-left:0}
+  .sf-n{padding-top:4px}
+  .savoir-faire .sf-ic{width:26px;height:26px}
+  .sf-txt strong{font-size:18px}
+  .sf-txt>span{margin-top:2px;font-size:15px;line-height:1.4}
+  .sf-atout{font-size:16px;padding-left:14px}
+  .savoir-faire .sf-atout-ic{display:none}
+  .sf-actions{margin-top:22px}
+}
+@media(max-width:720px){
+  .savoir-faire.section-padding{padding-top:56px;padding-bottom:52px}
+  .sf-actions{flex-direction:column}
+  .sf-actions .button{width:100%;justify-content:space-between}
+  .savoir-faire .sf-tel{justify-content:center}
+}
+/* Contact : le numéro de Léo sur une ligne, au-dessus de l'e-mail */
+.contact-direct>.contact-tel{display:flex;align-items:center;gap:14px;white-space:nowrap;font-weight:700}
+.contact-direct>.contact-tel .ic{width:.9em;height:.9em;flex:none;stroke:currentColor;stroke-width:2}
+.contact-direct>.contact-tel>span{margin-left:0}
+.contact-direct>.contact-tel+.contact-mail{margin-top:10px}
+@media(max-width:720px){.contact .contact-direct>.contact-tel{justify-content:flex-start;font-size:clamp(22px,7.4vw,30px)}.contact .contact-direct>.contact-tel .icon-next{margin-left:auto}}
+.savoir-faire .sf-tel span{font-size:inherit;font-weight:inherit}
+@media(min-width:901px){.sf-photo{align-self:stretch;display:flex;flex-direction:column}.sf-photo .cadre{flex:1 1 auto;aspect-ratio:auto;min-height:380px}.sf-photo .cadre img{position:absolute;inset:0}}
