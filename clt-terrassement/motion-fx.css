@@ -313,6 +313,8 @@ body.motion-reduced .form-meter>span,body.motion-reduced .need-box,body.motion-r
 .news-rail .social-photo-media img{transition:none}
 @media(hover:hover) and (pointer:fine){.news-rail .social-photo-media img{transition:transform .45s}.news-rail .social-photo-media:hover img{transform:scale(1.035)}}
 .news-rail .social-photo h3{font-size:clamp(22px,2.2vw,34px);margin-bottom:16px}
+.social-photo-date{font-size:10px;letter-spacing:.05em;color:#b6adaf;margin:-6px 0 10px}
+.social-photo-chantier h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
 .news-rail-progress{height:2px;margin:0 var(--gutter);background:#382e30}
 .news-rail-progress>span{display:block;height:100%;background:var(--accent-clair);transform:scaleX(0);transform-origin:left}
 .news-rail:not(.news-rail-on) .news-rail-progress{display:none}
