@@ -562,11 +562,11 @@ main:has(.bande-devis:last-child)+.footer .footer-appel,main:has(.contact:last-c
 @media(max-width:560px){.footer-colonnes{grid-template-columns:1fr}}
 
 /* ---- Bouton « Devis » toujours accessible sur téléphone ---- */
-.devis-flottant{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;display:none;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:0 20px;background:var(--accent);color:#fff;font-weight:700;font-size:16px;box-shadow:0 14px 34px -10px rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.18);visibility:hidden;transform:translateY(140%);transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
+.devis-flottant{position:fixed;left:12px;right:12px;bottom:max(16px,calc(env(safe-area-inset-bottom,0px) + 8px));z-index:40;display:none;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:0 20px;background:var(--accent);color:#fff;font-weight:700;font-size:16px;box-shadow:0 14px 34px -10px rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.18);visibility:hidden;transform:translateY(140%);transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
 .devis-flottant.est-visible{visibility:visible;transform:none;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s}
 .devis-flottant .ic{stroke:#fff}
 .devis-flottant .icon-arrow{width:20px;height:11px}
-@media(max-width:720px){.devis-flottant{display:flex}.footer{padding-bottom:84px}}
+@media(max-width:720px){.devis-flottant{display:flex;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px))}.footer{padding-bottom:84px}}
 .page-devis .devis-flottant,.bd-page .devis-flottant{display:none}
 body:has(.bd-consentement:not([hidden])) .devis-flottant{display:none}
 

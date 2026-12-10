@@ -163,7 +163,7 @@ body.motion-reduced .scene-service{flex:1 1 300px}
 @media(max-width:720px){
   .scene-services-desk{display:none}
   /* Téléphone : pas de cartes en double (le détail est dans « Nos prestations ») ; la scène prend l'écran et avance au défilement. */
-  .journey{height:190svh;min-height:1250px}
+  .journey{height:150svh;min-height:980px}
   .journey .journey-sticky{height:100svh;min-height:560px}
   .journey .journey-copy{display:block;position:relative;margin:clamp(22px,4svh,40px) 0 0;z-index:3}
   .journey .journey-eyebrow{font-size:10px;margin-bottom:8px}
@@ -215,8 +215,8 @@ body.motion-reduced .scene-service{flex:1 1 300px}
 /* Téléphone : une étape = l'espace libre sous la scène, texte centré (plus de grands vides),
    et le texte s'estompe en passant sous la scène au lieu d'être coupé net. */
 @media(max-width:720px){
-  .earthworks-flow li[data-flow-step]{min-height:calc(100svh - max(50svh,380px));justify-content:center;padding:28px 0}
-  #reseaux .scene-flow li[data-flow-step]{display:flex;flex-direction:column;justify-content:center;min-height:calc(100svh - max(56svh,420px));padding:28px 0}
+  .earthworks-flow li[data-flow-step]{min-height:calc((100svh - max(50svh,380px)) * .72);justify-content:center;padding:28px 0}
+  #reseaux .scene-flow li[data-flow-step]{display:flex;flex-direction:column;justify-content:center;min-height:calc((100svh - max(56svh,420px)) * .72);padding:28px 0}
   .earthworks-flow,#reseaux .scene-flow{padding-bottom:0}
   .earthworks-flow::before,#reseaux .scene-flow::before{content:'';display:block;position:sticky;z-index:1;height:72px;margin:0 calc(-1 * var(--gutter)) -72px;pointer-events:none}
   .earthworks-flow::before{top:max(50svh,380px);background:linear-gradient(#150e0f 18%,#150e0f00)}
@@ -393,7 +393,7 @@ body.motion-reduced .form-wizard .form-step:not([hidden]){animation:none}
 .route-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px!important}
 .route-tags span{padding:5px 8px;border:1px solid #cfcbc5;font-size:9px;letter-spacing:.06em;color:#5b5252}
 @media(min-width:721px){.route-steps{min-height:330px}}
-@media(max-width:720px){.route-steps li{min-height:0;padding:26px 0 34px}}
+@media(max-width:720px){.route-steps li{min-height:0;padding:20px 0 24px}}
 /* La dernière carte : contacter CLT, grosse flèche qui descend vers le formulaire */
 .scene-service-contact .scene-service-link{background:var(--accent-clair);border-top-color:var(--ink);color:#fff}
 .scene-service-contact .scene-service-link:hover,.scene-service-contact .scene-service-link:focus-visible{background:var(--accent-fonce)}
