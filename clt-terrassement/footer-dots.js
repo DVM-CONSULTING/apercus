@@ -187,7 +187,7 @@
     size = { w, h, top: mark.offsetTop - pad, markTop: pad, markH: mark.offsetHeight, radius: Math.max(46, fontSize * .2), dot: 0 };
     canvas.style.top = `${size.top}px`; canvas.style.height = `${h}px`;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    // Le texte est redessiné comme en CSS : Archivo 900 penché, lettres serrées, « // » rouges plus petits.
+    // Le texte est redessiné comme en CSS : Archivo 900 penché, lettres serrées, « // » bleus plus petits.
     const off = document.createElement('canvas'); off.width = w; off.height = h;
     const ctx = off.getContext('2d', { willReadFrequently: true });
     const family = getComputedStyle(mark).fontFamily;
@@ -202,7 +202,7 @@
       ctx.lineWidth = seal; ctx.lineJoin = 'round';
       for (const ch of text) {
         ctx.fillText(ch, x, baseline);
-        // Les deux barres se chevauchent : un léger contour referme le filet vide entre elles (sinon, trous de points).
+        // Les deux barres restent bien séparées (comme dans l'en-tête) : pas de contour, sauf si un appelant en demande un.
         if (seal) ctx.strokeText(ch, x, baseline);
         x += ctx.measureText(ch).width + spacing * px;
       }
@@ -210,7 +210,7 @@
     draw('CLT', fontSize, -.08, '#fff');
     x += .02 * fontSize * .72;
     const step = Math.max(3.4, fontSize / 72);
-    draw('//', fontSize * .72, -.18, accentHex(), Math.max(2, step * .6));
+    draw('//', fontSize * .72, -.06, accentHex());
     const grid = dotGrid(ctx.getImageData(0, 0, w, h).data, w, h, step);
     if (grid.xs.length < 40) { mark.classList.remove('footer-dots-ready'); return; } // rien à dessiner : on garde le texte
     state = createState(grid);
