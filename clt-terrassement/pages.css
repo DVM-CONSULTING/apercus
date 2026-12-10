@@ -645,3 +645,24 @@ body.motion-reduced .p-hero .ph-media img{transform:none}
 #par-commune .fiche-chantier h3 a:hover{color:var(--accent-clair)}
 #par-commune .text-link{color:var(--ink)}
 #par-commune .text-link:hover{color:var(--accent-fonce)}
+/* ---- Pied de page sur téléphone (10 décembre 2026) : deux colonnes de liens, coordonnées resserrées, logo en points moins haut ---- */
+@media(max-width:720px){
+  .footer{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+  .footer-appel{padding:28px 0;gap:16px}
+  .footer-appel-titre{font-size:24px}
+  .footer-appel-texte{font-size:15px;margin-top:6px}
+  .footer-appel .button{width:100%;justify-content:space-between}
+  .footer-top{padding-top:4px}
+  .footer-top>.mono{font-size:10px;line-height:1.5}
+  .footer-colonnes{grid-template-columns:1fr 1fr;gap:4px 18px;padding:18px 0 14px}
+  .footer-a-propos{display:none}
+  .footer-h{margin-bottom:2px;font-size:11px!important}
+  .footer-col li a,.footer-lieu{font-size:14.5px;gap:8px}
+  .footer-col:last-child{grid-column:1/-1;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .footer-col:last-child ul{display:grid;grid-template-columns:auto auto;justify-content:space-between;column-gap:12px}
+  .footer-col:last-child li:nth-child(2){grid-column:1/-1;grid-row:2}
+  .footer-lieu{min-height:0;padding:6px 0;font-size:13.5px;line-height:1.4;color:#cfc6c8}
+  .footer-col .ic{width:18px;height:18px;flex:none}
+  .footer-bottom{gap:2px 16px}
+  .footer>.footer-wordmark{font-size:26vw;line-height:1.08;margin-top:4px;margin-bottom:-.1em}
+}

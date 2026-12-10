@@ -220,6 +220,11 @@ function closeMenu() { mobileNav.hidden = true; menu.setAttribute('aria-expanded
 menu.addEventListener('click', () => { const open = menu.getAttribute('aria-expanded') !== 'true'; mobileNav.hidden = !open; menu.setAttribute('aria-expanded', String(open)); menu.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu'); });
 $$('a', mobileNav).forEach(a => a.addEventListener('click', closeMenu));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+// Zone d'intervention : sur téléphone, le schéma se replie derrière « Voir le schéma » (ouvert sans JavaScript et sur ordinateur).
+const schemaMobile = window.matchMedia('(max-width: 720px)');
+const reglerSchemas = () => $$('[data-replie-mobile]').forEach(d => { d.open = !schemaMobile.matches; });
+reglerSchemas();
+if (schemaMobile.addEventListener) schemaMobile.addEventListener('change', reglerSchemas);
 // Prestations empilées : même hauteur pour toutes ; chacune s'arrête un peu plus bas que la précédente,
 // et une prestation plus haute que l'écran défile d'abord en entier avant d'être recouverte.
 const servicePanels = $$('.service-panel');
@@ -239,6 +244,8 @@ function stackServicePanels() {
   });
 }
 window.addEventListener('resize', () => { if (window.innerWidth !== stackWidth) stackServicePanels(); }, { passive: true });
+// Un détail de prestation qu'on ouvre ou qu'on referme change la hauteur : les panneaux empilés se recalculent.
+$$('.service-panel details').forEach(d => d.addEventListener('toggle', stackServicePanels));
 // « Voir l'animation et le détail » : ouvre la prestation correspondante avant d'y descendre.
 $$('[data-open-service]').forEach(link => link.addEventListener('click', () => {
   const target = document.querySelector(link.getAttribute('href'));

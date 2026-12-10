@@ -30,15 +30,16 @@
   // 2. Bouton « Devis » flottant : visible après le premier écran, caché devant les appels au devis
   var flottant = d.querySelector('[data-devis-flottant]');
   if (flottant) {
-    var devant = 0;
-    var maj = function () { flottant.classList.toggle('est-visible', window.scrollY > hauteur() * 0.8 && devant === 0); };
+    // Caché tant qu'un appel au devis est à l'écran : bande, section contact, formulaire, et tout le pied de page
+    // (il a son propre lien « Demander un devis » ; le bouton ne recouvre plus les coordonnées ni les mentions).
+    var devant = new Set();
+    var maj = function () { flottant.classList.toggle('est-visible', window.scrollY > hauteur() * 0.8 && devant.size === 0); };
     if ('IntersectionObserver' in window) {
       var obs = new IntersectionObserver(function (entrees) {
-        entrees.forEach(function (x) { devant += x.isIntersecting ? 1 : -1; });
-        devant = Math.max(0, devant);
+        entrees.forEach(function (x) { if (x.isIntersecting) devant.add(x.target); else devant.delete(x.target); });
         maj();
       });
-      d.querySelectorAll('.bande-devis, .contact, .footer-appel, .devis-form').forEach(function (n) { obs.observe(n); });
+      d.querySelectorAll('.bande-devis, .contact, .footer-appel, .devis-form, .footer').forEach(function (n) { obs.observe(n); });
     }
     var ticking = false;
     window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; maj(); }); } }, { passive: true });
