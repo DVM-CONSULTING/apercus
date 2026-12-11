@@ -84,3 +84,28 @@
   m.addEventListener('click', function (e) { if (e.target.closest('a')) etat(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && b.getAttribute('aria-expanded') === 'true') { etat(false); b.focus(); } });
 })();
+
+/* Film : extrait muet en boucle quand il est visible, film complet avec le son au clic */
+(function () {
+  var sec = document.getElementById('film'); if (!sec) return;
+  var boucle = sec.querySelector('.film-boucle'), modal = sec.querySelector('.film-modal'), complet = sec.querySelector('.film-complet');
+  var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches, charge = false;
+  if (!reduit && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (e) {
+      if (e[0].isIntersecting) {
+        if (!charge) { boucle.querySelectorAll('source').forEach(function (s) { s.src = s.dataset.src; }); boucle.load(); charge = true; }
+        var p = boucle.play(); if (p && p.catch) p.catch(function () {});
+      } else boucle.pause();
+    }, { threshold: 0.25 }).observe(sec);
+  }
+  function ferme() { complet.pause(); if (modal.open) modal.close(); document.documentElement.classList.remove('film-ouvert'); }
+  sec.querySelector('.film-play').addEventListener('click', function () {
+    if (!complet.src) complet.src = 'video/film.mp4';
+    if (modal.showModal) modal.showModal(); else modal.setAttribute('open', '');
+    document.documentElement.classList.add('film-ouvert');
+    var p = complet.play(); if (p && p.catch) p.catch(function () {});
+  });
+  sec.querySelector('.film-fermer').addEventListener('click', ferme);
+  modal.addEventListener('close', function () { complet.pause(); document.documentElement.classList.remove('film-ouvert'); });
+  modal.addEventListener('click', function (e) { if (e.target === modal) ferme(); });
+})();
