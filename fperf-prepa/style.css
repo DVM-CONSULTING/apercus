@@ -635,3 +635,7 @@ footer.pied .pied-cols nav{display:block}
 .pied-gl-aide{bottom:-30px!important;white-space:nowrap}
 .pied-gl{margin-bottom:54px}
 @media (max-width:560px){.marque small{font-size:.56rem;letter-spacing:.1em;white-space:nowrap}.marque .embleme{width:34px;height:34px}.marque{gap:9px}}
+.gant.vu{opacity:1!important}
+.gant{height:auto}
+.flottant-ig[hidden]{display:none}
+@media (max-width:560px){.flottant-ig[hidden]{display:grid}}
