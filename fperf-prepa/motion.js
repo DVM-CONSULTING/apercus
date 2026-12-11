@@ -100,7 +100,7 @@
   }
   function ferme() { complet.pause(); if (modal.open) modal.close(); document.documentElement.classList.remove('film-ouvert'); }
   sec.querySelector('.film-play').addEventListener('click', function () {
-    if (!complet.src) complet.src = 'video/film.mp4';
+    if (!complet.src) complet.src = 'video/film.mp4?v=1797029957';
     if (modal.showModal) modal.showModal(); else modal.setAttribute('open', '');
     document.documentElement.classList.add('film-ouvert');
     var p = complet.play(); if (p && p.catch) p.catch(function () {});
