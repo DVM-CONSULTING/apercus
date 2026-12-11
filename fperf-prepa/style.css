@@ -947,3 +947,5 @@ footer.pied .pied-cols nav{display:block}
   .hero-tags li:nth-child(2),.hero-tags li:nth-child(4){display:none}
   .hero-tags li:nth-child(3):before{display:block}
 }
+.lien-verif{color:inherit;opacity:.75;font-size:.9em;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:6px 0}
+.lien-verif:hover{opacity:1;color:var(--orange,#ff6a13)}
