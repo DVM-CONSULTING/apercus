@@ -791,3 +791,40 @@ footer.pied .pied-cols nav{display:block}
 @media (max-width:560px){.film{min-height:76vh}.film-rond{width:68px;height:68px}.film-play{font-size:1.25rem}}
 @media (prefers-reduced-motion:reduce){.film-rond{animation:none}}
 .film-modal{margin:auto}
+
+/* ===== v10 : téléphone, retours de David ===== */
+.txt-court{display:none}
+.film-credit a{color:var(--creme);text-underline-offset:3px}
+.film-credit a:hover{color:var(--orange)}
+@media (max-width:560px){
+  /* premier écran : photo, titre et boutons visibles d'un coup */
+  .ring{height:42svh;min-height:240px;max-height:420px}
+  .ring:after{height:60%}
+  .hero .wrap{display:flex;flex-direction:column;padding-top:calc(min(42svh,420px) - 56px);padding-bottom:40px}
+  .hero .eyebrow{order:0;font-size:.66rem;letter-spacing:.12em}
+  .hero h1{order:1;font-size:clamp(2.3rem,10.6vw,2.9rem);margin:10px 0 16px}
+  .hero .ctas{order:2;margin-top:0;flex-wrap:nowrap;gap:10px}
+  .hero .ctas .btn{width:auto;flex:1 1 0;min-height:50px;padding:0 14px;font-size:.95rem}
+  .hero .ctas .btn-o{flex:1.5 1 0}
+  .hero .txt-long{display:none}.hero .txt-court{display:inline}
+  .hero .lead{order:3;margin-top:22px;font-size:1rem}
+  .hero .chiffres{order:4}
+  .hero .lien-ig{display:none}
+  .hero-visible .barre-mobile{opacity:0;visibility:hidden;translate:0 20px}
+  /* pied de page en deux colonnes */
+  .pied-cols{grid-template-columns:1fr 1fr;gap:26px 18px;padding:32px 0}
+  .pied-cols>div:first-child{grid-column:1/-1}
+  .pied-cols a{padding:6px 0;min-height:36px;font-size:.92rem}
+  .pied-cols .pied-logo{margin-bottom:8px}
+  .pied-cta{padding-bottom:32px}
+  .pied-bas{font-size:.8rem}
+}
+/* Instagram : on fait défiler au doigt */
+@media (hover:none),(max-width:900px){
+  .bande-tuiles{overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;mask-image:none;-webkit-mask-image:none;padding:0 var(--g)}
+  .bande-tuiles::-webkit-scrollbar{display:none}
+  .piste{animation:none!important;gap:12px}
+  .piste .tuile[aria-hidden]{display:none}
+  .tuile{scroll-snap-align:start;width:62vw;max-width:300px}
+  .insta .tete:after{content:"← Fais glisser →";display:block;width:100%;font:600 .8rem var(--texte);color:var(--orange-2);letter-spacing:.06em}
+}

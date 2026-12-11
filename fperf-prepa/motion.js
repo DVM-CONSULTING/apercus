@@ -109,3 +109,9 @@
   modal.addEventListener('close', function () { complet.pause(); document.documentElement.classList.remove('film-ouvert'); });
   modal.addEventListener('click', function (e) { if (e.target === modal) ferme(); });
 })();
+
+/* Téléphone : la barre de contact fixe se cache tant que le premier écran est visible (il a déjà ses boutons) */
+(function () {
+  var hero = document.querySelector('.hero'); if (!hero || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(function (e) { document.body.classList.toggle('hero-visible', e[0].isIntersecting); }, { threshold: 0.35 }).observe(hero);
+})();
