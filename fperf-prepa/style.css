@@ -639,3 +639,129 @@ footer.pied .pied-cols nav{display:block}
 .gant{height:auto}
 .flottant-ig[hidden]{display:none}
 @media (max-width:560px){.flottant-ig[hidden]{display:grid}}
+
+/* ===== v9 : retours de David ===== */
+/* pied de page sans gant */
+.pied-gl canvas{cursor:pointer!important}
+.gant{display:none!important}
+
+/* offres équilibrées, avec photo */
+.offre{padding:0 0 28px;min-height:0;gap:10px}
+.offre>*:not(.offre-photo){margin:0 26px}
+.offre-photo{display:block;height:200px;overflow:hidden;margin-bottom:12px!important;position:relative}
+.offre-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;transition:scale .7s cubic-bezier(.2,.8,.2,1),filter .4s;filter:grayscale(.35) brightness(.85)}
+.offre-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,var(--noir-2))}
+.offre:hover .offre-photo img{scale:1.06;filter:none}
+.offre .n{font-size:3.4rem;margin-top:-46px!important;position:relative;z-index:1}
+.offre:hover{border-color:var(--orange);background:linear-gradient(180deg,var(--noir-2),#21140c)}
+
+/* niveaux : icônes */
+.profil-ico{display:block;width:46px;height:46px;padding:9px;border-radius:50%;border:1px solid rgba(255,106,19,.45);color:var(--orange);margin-bottom:18px;transition:background .3s,color .3s}
+.profil:hover .profil-ico{background:var(--orange);color:#140800}
+
+/* tarifs */
+.tarifs-sec{background:var(--noir-2);border-block:1px solid var(--ligne)}
+.pack{display:grid;grid-template-columns:1.2fr 1fr;gap:0;border-radius:22px;overflow:hidden;background:linear-gradient(125deg,var(--orange-fonce),var(--orange) 55%,#ff8a3d);color:#140800;margin-bottom:18px;box-shadow:0 30px 80px -30px rgba(255,106,19,.55)}
+.pack-g{padding:clamp(28px,4vw,52px);position:relative;overflow:hidden}
+.pack-g:after{content:"FPERF.";position:absolute;right:-20px;bottom:-40px;font:800 11rem/.8 var(--display);color:transparent;-webkit-text-stroke:1.5px rgba(20,8,0,.18);pointer-events:none}
+.pack-badge{display:inline-block;background:#140800;color:var(--orange-2);font:700 .78rem var(--texte);letter-spacing:.12em;text-transform:uppercase;padding:8px 12px;border-radius:999px}
+.pack-titre{font:800 clamp(3.2rem,7vw,6rem)/.86 var(--display);text-transform:uppercase;margin:18px 0 14px}
+.pack-txt{font-weight:500;max-width:38ch;font-size:1.05rem}
+.btn-noir{background:#140800;color:var(--creme)}.btn-noir:hover{background:#2a1608}
+.btn-l-noir{border-color:rgba(20,8,0,.5);color:#140800}
+.pack-liste{list-style:none;background:#140800;color:var(--creme);padding:clamp(28px,4vw,52px);display:grid;align-content:center;gap:16px;font:500 1.05rem var(--texte)}
+.pack-liste li{display:flex;align-items:center;gap:14px}
+.ico-ok{width:22px;height:22px;flex:none;padding:3px;border-radius:50%;background:var(--orange);color:#140800}
+.carte-h{font:800 1.6rem/1 var(--display);text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.carte-h span{font:600 .74rem var(--texte);letter-spacing:.12em;color:var(--orange-2)}
+.prix-grille{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+.prix-c{border:1px solid var(--ligne);border-radius:12px;padding:16px 10px;text-align:center;background:var(--noir)}
+.prix-c b{display:block;font:800 clamp(1.7rem,2.6vw,2.3rem)/1 var(--display)}
+.prix-c span{font-size:.82rem;color:var(--gris)}
+.prix-c.meilleur{border-color:var(--orange);background:rgba(255,106,19,.08)}
+.tarifs{grid-template-columns:1fr 1fr}
+
+/* entreprises (accueil) */
+.ent-sec{position:relative;isolation:isolate;overflow:hidden;padding:clamp(80px,10vw,140px) 0}
+.ent-fond{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;z-index:-2;opacity:.28;filter:grayscale(.4)}
+.ent-sec:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,var(--noir),rgba(13,11,10,.7) 40%,var(--noir))}
+.ent-sec .h2 em,.ent-hero h1 em{font-style:normal;color:var(--orange)}
+.ent-haut{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(24px,5vw,64px);align-items:center}
+.stat-gros{display:flex;align-items:center;gap:16px;margin:12px 0 6px}
+.stat-gros b{font:800 5rem/.85 var(--display);color:var(--orange)}
+.stat-gros span{font:600 1rem/1.3 var(--texte)}
+.ent-cartes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:44px}
+.ent-carte{display:grid;grid-template-columns:auto 1fr;column-gap:20px;align-items:start;padding:28px;border:1px solid var(--ligne);border-radius:16px;background:rgba(22,18,16,.85);backdrop-filter:blur(6px);text-decoration:none;transition:border-color .3s,transform .3s}
+.ent-carte:hover{border-color:var(--orange);transform:translateY(-3px)}
+.ent-carte>*:not(.ent-ico){grid-column:2}
+.ent-ico{grid-row:span 3;width:54px;height:54px;padding:11px;border-radius:14px;background:rgba(255,106,19,.12);color:var(--orange)}
+.ent-carte h3{font:800 1.6rem var(--display);text-transform:uppercase}
+.ent-carte p{color:var(--gris);margin:4px 0 10px}
+.ent-carte .plus{font:600 .9rem var(--texte);color:var(--orange-2)}
+.ent-carte .plus:after{content:" →"}
+
+/* page entreprises */
+.ent-hero>img{object-position:50% 30%}
+.formats{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.format{padding:clamp(24px,3vw,40px);border:1px solid var(--ligne);border-radius:18px;background:var(--noir-2);scroll-margin-top:120px}
+.format .ent-ico{display:block;margin-bottom:18px}
+.format .h3{font-size:2rem}
+.format-sous{font:600 .78rem var(--texte);letter-spacing:.12em;text-transform:uppercase;color:var(--orange-2);margin:8px 0 14px}
+.format p:not(.format-sous){color:var(--gris);margin-top:10px}
+.avis-liste{margin-top:26px}
+
+/* contact refait */
+.contact-tete{text-align:center;max-width:640px;margin:0 auto 40px}
+.contact-tete .eyebrow{justify-content:center}
+.contact-tete .intro{margin:0 auto}
+.contact-carte{display:grid;grid-template-columns:320px 1fr;max-width:1000px;margin:0 auto;border:1px solid var(--ligne);border-radius:22px;overflow:hidden;background:var(--noir)}
+.contact-rapide{padding:32px;background:linear-gradient(160deg,#24150b,var(--noir-2));display:flex;flex-direction:column;gap:16px;border-right:1px solid var(--ligne)}
+.contact-label{font:600 .74rem var(--texte);letter-spacing:.14em;text-transform:uppercase;color:var(--orange-2)}
+.wa-gros{display:flex;align-items:center;gap:14px;padding:18px;border-radius:16px;background:var(--orange);color:#140800;text-decoration:none;transition:transform .2s,background .2s}
+.wa-gros:hover{background:var(--orange-2);transform:translateY(-2px)}
+.wa-gros .ico{width:34px;height:34px}
+.wa-gros b{display:block;font:800 1.3rem/1 var(--display);text-transform:uppercase}
+.wa-gros span{font-weight:600}
+.contact-liens{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.contact-liens a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:1px solid #4a3d36;border-radius:12px;text-decoration:none;font-weight:600;font-size:.92rem;transition:border-color .2s}
+.contact-liens a:hover{border-color:var(--orange)}
+.contact-liens .ico-s{color:var(--orange)}
+.contact-zone{margin-top:auto;font-size:.85rem;color:var(--gris)}
+.form-bilan{border:0;border-radius:0;padding:32px;gap:14px;background:none}
+.form-bilan input,.form-bilan textarea{min-height:46px;padding:10px 14px}
+.form-bilan textarea{min-height:92px}
+.form-bas{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.form-bas .rgpd{max-width:34ch}
+.form-bas .btn{min-width:150px}
+.puces-grille{display:flex!important;flex-wrap:wrap;gap:8px}
+.puce{min-height:40px;padding:0 14px 0 10px;font-size:.88rem;gap:6px}
+.puce .ico-ok{width:18px;height:18px;padding:2px;background:transparent;color:transparent;border:1.5px solid #6a5a50;transition:background .2s,color .2s,border-color .2s}
+.puce:has(input:checked) .ico-ok{background:#140800;color:var(--orange);border-color:#140800}
+
+/* prépa combat : piliers en photo */
+.piliers-photo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pp{position:relative;margin:0;border-radius:16px;overflow:hidden;aspect-ratio:4/5}
+.pp img{width:100%;height:100%;object-fit:cover;transition:scale .7s cubic-bezier(.2,.8,.2,1),filter .4s;filter:grayscale(.4) brightness(.8)}
+.pp:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(13,11,10,.92))}
+.pp:hover img{scale:1.06;filter:none}
+.pp figcaption{position:absolute;left:18px;right:18px;bottom:16px;z-index:1;font:800 1.45rem/1 var(--display);text-transform:uppercase}
+.pp figcaption span{display:block;font:700 .8rem var(--texte);color:var(--orange);letter-spacing:.1em;margin-bottom:8px}
+
+@media (max-width:900px){
+  .pack,.ent-haut,.ent-cartes,.formats,.contact-carte{grid-template-columns:1fr}
+  .contact-rapide{border-right:0;border-bottom:1px solid var(--ligne)}
+  .tarifs{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .prix-grille{grid-template-columns:1fr 1fr}
+  .pack-liste{gap:12px;font-size:.98rem}
+  .form-bas{flex-direction:column;align-items:stretch}
+  .form-bas .btn{width:100%}
+  .form-bilan,.contact-rapide{padding:22px}
+  .stat-gros b{font-size:4rem}
+  .ent-carte{padding:20px;column-gap:14px}
+  .ent-ico{width:46px;height:46px}
+  .offre-photo{height:170px}
+}
+.profil-ico{width:58px;height:58px;padding:11px;margin-bottom:20px}
+.pack-liste .ico-ok{width:26px;height:26px;padding:4px}
