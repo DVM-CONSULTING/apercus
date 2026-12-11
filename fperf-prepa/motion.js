@@ -115,3 +115,13 @@
   var hero = document.querySelector('.hero'); if (!hero || !('IntersectionObserver' in window)) return;
   new IntersectionObserver(function (e) { document.body.classList.toggle('hero-visible', e[0].isIntersecting); }, { threshold: 0.35 }).observe(hero);
 })();
+
+/* Blog : filtres par rubrique */
+(function () {
+  var f = document.querySelector('.b-filtres'); if (!f) return;
+  f.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    f.querySelectorAll('button').forEach(function (x) { x.classList.toggle('actif', x === b); });
+    document.querySelectorAll('.b-carte').forEach(function (c) { c.hidden = !!b.dataset.f && c.dataset.rub !== b.dataset.f; });
+  });
+})();
