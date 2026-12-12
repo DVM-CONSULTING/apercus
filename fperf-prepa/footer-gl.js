@@ -10,42 +10,53 @@
   var gl = canvas.getContext('webgl', { antialias: false, alpha: true });
   if (!gl) return;
 
-  var N = window.innerWidth < 700 ? 6000 : 14000;
-  var W = 1200, H = 420;
+  var N = window.innerWidth < 700 ? 11000 : 26000;
+  var W = 1600, H = 300;
   var cible = new Float32Array(N * 2), pos = new Float32Array(N * 2), vit = new Float32Array(N * 2);
   var gpu = new Float32Array(N * 3), rnd = new Float32Array(N);
   var asp = 3, ondes = [], souris = { x: 9, y: 9, vx: 0, vy: 0, dedans: false };
 
-  function mot() {
+  function bruit(x, y) {
+    return (Math.sin(x * 9.1 + y * 3.7) + Math.sin(x * 23.3 - y * 15.9) * 0.6 + Math.sin(x * 51.7 + y * 47.1) * 0.35 + Math.sin(y * 71.3) * 0.25) / 2.2 * 0.5 + 0.5;
+  }
+  function mot(premier) {
+    H = Math.max(120, Math.round(W / Math.max(asp, 1.2)));
     var c = document.createElement('canvas'); c.width = W; c.height = H;
     var x = c.getContext('2d'); x.fillStyle = '#fff';
-    x.font = '800 400px "Barlow Condensed", Impact, sans-serif';
+    x.font = '800 100px "Barlow Condensed", Impact, sans-serif';
+    var l100 = x.measureText('FPERF.').width / 100;
+    var fs = Math.min(H * 1.12, (W * 0.94) / l100);
+    x.font = '800 ' + fs + 'px "Barlow Condensed", Impact, sans-serif';
     x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText('FPERF.', W / 2, H / 2 + 14);
+    x.fillText('FPERF.', W / 2, H / 2 + fs * 0.04);
     var d = x.getImageData(0, 0, W, H).data, pts = [];
-    for (var y = 0; y < H; y += 2) for (var i = 0; i < W; i += 2) if (d[(y * W + i) * 4 + 3] > 128) pts.push(i, y);
+    for (var y = 0; y < H; y++) for (var i = 0; i < W; i++) if (d[(y * W + i) * 4 + 3] > 140) pts.push(i, y);
     var n = pts.length / 2;
     for (var k = 0; k < N; k++) {
-      var j = (Math.random() * n) | 0;
-      cible[k * 2] = (pts[j * 2] + Math.random() * 2) / W * 2 - 1;
-      cible[k * 2 + 1] = -((pts[j * 2 + 1] + Math.random() * 2) / H * 2 - 1);
-      // départ : dispersés, ils se rassemblent à l'arrivée
-      pos[k * 2] = (Math.random() * 2 - 1) * 1.2; pos[k * 2 + 1] = (Math.random() * 2 - 1) * 1.6;
-      rnd[k] = Math.random();
+      var j = (Math.random() * n) | 0, tx = (pts[j * 2] + Math.random()) / W * 2 - 1, ty = -((pts[j * 2 + 1] + Math.random()) / H * 2 - 1);
+      cible[k * 2] = tx; cible[k * 2 + 1] = ty;
+      if (premier) {
+        // départ : dispersés, ils se rassemblent à l'arrivée
+        pos[k * 2] = (Math.random() * 2 - 1) * 1.2; pos[k * 2 + 1] = (Math.random() * 2 - 1) * 1.6;
+        // grain : mélange de hasard et d'un motif lié à la lettre (effet matière)
+        rnd[k] = Math.min(1, Math.max(0, Math.random() * 0.45 + bruit(tx * 2.2, ty) * 0.75 - 0.1));
+      }
     }
   }
 
   var vs = [
     'attribute vec3 aP; attribute float aR; uniform float uPx; varying float vH; varying float vR;',
     'void main(){ gl_Position = vec4(aP.xy, 0.0, 1.0); vH = aP.z; vR = aR;',
-    '  gl_PointSize = uPx * (1.3 + aR*1.5) * (1.0 + min(aP.z, 1.0)*1.6); }'].join('\n');
+    '  gl_PointSize = uPx * (1.45 + aR*0.9) * (1.0 + min(aP.z, 1.0)*1.3); }'].join('\n');
   var fs = [
     'precision mediump float; varying float vH; varying float vR;',
-    'void main(){ vec2 c = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.1, length(c));',
-    '  vec3 froid = mix(vec3(1.0,0.40,0.07), vec3(0.96,0.93,0.89), step(0.88, vR));',
-    '  vec3 chaud = mix(vec3(1.0,0.62,0.12), vec3(1.0,0.97,0.85), smoothstep(0.5, 1.0, vH));',
-    '  vec3 col = mix(froid, chaud, smoothstep(0.0, 0.5, vH));',
-    '  gl_FragColor = vec4(col, a * (0.7 + vR*0.3)); }'].join('\n');
+    'void main(){ vec2 c = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.36, length(c));',
+    '  vec3 sombre = vec3(0.62,0.20,0.0), orange = vec3(1.0,0.416,0.075), clair = vec3(1.0,0.60,0.25);',
+    '  vec3 froid = vR < 0.5 ? mix(sombre, orange, vR*2.0) : mix(orange, clair, (vR-0.5)*2.0);',
+    '  vec3 chaud = mix(vec3(1.0,0.55,0.12), vec3(1.0,0.80,0.42), smoothstep(0.5, 1.4, vH));',
+    '  vec3 col = mix(froid, chaud, smoothstep(0.05, 0.6, vH));',
+    '  float bord = smoothstep(0.5, 0.32, length(c));',
+    '  gl_FragColor = vec4(col * (0.82 + 0.18*bord), a * 0.96); }'].join('\n');
   function sh(t, src) { var s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; }
   var prog = gl.createProgram();
   gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
@@ -163,13 +174,13 @@
     if (reduit) { visible = true; demarre(); setTimeout(function () { visible = false; }, 2500); }
   });
   canvas.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var r = canvas.getBoundingClientRect(); coupDeGant(r.width * 0.42, r.height * 0.5, 0, 1.7); setTimeout(function () { if (gant) gant.classList.remove('vu'); }, 700); } });
-  window.addEventListener('resize', taille);
+  var rz = 0; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { var a = asp; taille(); if (Math.abs(asp - a) / a > 0.08) mot(false); }, 150); });
 
   function init() {
-    mot();
+    taille(); mot(true);
     gl.bindBuffer(gl.ARRAY_BUFFER, bufR); gl.bufferData(gl.ARRAY_BUFFER, rnd, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(locR); gl.vertexAttribPointer(locR, 1, gl.FLOAT, false, 0, 0);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     taille(); hote.classList.add('gl-ok');
     if (reduit) { for (var i = 0; i < N * 2; i++) pos[i] = cible[i]; pas(0); dessine(); return; }
     new IntersectionObserver(function (e) { visible = e[0].isIntersecting; demarre(); }, { threshold: 0.15 }).observe(canvas);

@@ -1021,3 +1021,7 @@ header .btn,.ig-top{flex-shrink:0}
   .marque-txt small{display:none}
   .ig-top{display:none}
 }
+/* Pied de page WebGL : plus bas, plus compact */
+.pied-gl{height:clamp(120px,15vw,230px);margin:6px 0 30px}
+.pied-gl .pied-geant{font-size:clamp(4rem,15vw,13rem)!important;line-height:1}
+@media (max-width:900px){.pied-gl{height:34vw;min-height:118px;margin-bottom:46px}}
