@@ -228,6 +228,7 @@ document.querySelectorAll('[data-annee]').forEach(function (e) { e.textContent =
 (function () {
   var CHAMPS = { nom: 1, telephone: 1, email: 1, message: 1, site_web: 1 };
   document.querySelectorAll('form[data-bd-form]').forEach(function (form) {
+    var debut = Date.now();
     var NOM = form.dataset.bdForm || 'contact', retour = form.querySelector('[data-form-retour]'), bouton = form.querySelector('button[type="submit"]');
     function libelle(nom) {
       var c = form.querySelector('[name="' + nom + '"]'), l = c && c.closest('fieldset') ? c.closest('fieldset').querySelector('legend') : (c && c.id ? form.querySelector('label[for="' + c.id + '"]') : null);
@@ -235,6 +236,7 @@ document.querySelectorAll('[data-annee]').forEach(function (e) { e.textContent =
     }
     function corps() {
       var b = new URLSearchParams(), extra = {}, fd = new FormData(form);
+      b.append('_ts', String(debut));
       fd.forEach(function (v, k) { v = String(v).trim(); if (k.charAt(0) === '_' || CHAMPS[k]) b.append(k, v); else if (v) (extra[k] = extra[k] || []).push(v); });
       var lignes = Object.keys(extra).map(function (k) { return libelle(k) + ' : ' + extra[k].join(', '); });
       if (lignes.length) b.set('message', lignes.join('\n') + (b.get('message') ? '\n\n' + b.get('message') : ''));
@@ -254,7 +256,7 @@ document.querySelectorAll('[data-annee]').forEach(function (e) { e.textContent =
       if (retour) retour.hidden = true;
       if (bouton) bouton.disabled = true;
       var adresse = form.getAttribute('action') || '';
-      if (!/^https:\/\//.test(adresse)) { echec([]); return; }
+      if (!adresse || adresse === '#' || /^\s*\[/.test(adresse)) { echec([]); return; }
       fetch(adresse, { method: 'POST', headers: { Accept: 'application/json' }, body: corps() })
         .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { r: r, d: d }; }); })
         .then(function (x) {
