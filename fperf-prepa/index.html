@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d0b0a">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LocalBusiness", "@id": "https://fperf-prepa.fr/#fperf", "name": "FPERF", "alternateName": "Fperf | Chetouane Fahim", "description": "Coach sportif diplômé d'État et préparateur physique à Grenoble : coaching privé, préparation physique, préparation aux sports de combat, prévention des TMS en entreprise.", "url": "https://fperf-prepa.fr/", "telephone": "+33683329262", "image": "https://fperf-prepa.fr/img/og.jpg", "logo": "https://fperf-prepa.fr/favicon.svg", "slogan": "Train hard. Win together.", "priceRange": "30 € – 800 €", "address": {"@type": "PostalAddress", "addressLocality": "Grenoble", "addressRegion": "Auvergne-Rhône-Alpes", "addressCountry": "FR"}, "areaServed": [{"@type": "City", "name": "Grenoble"}, {"@type": "AdministrativeArea", "name": "Isère"}], "sameAs": ["https://www.instagram.com/chetouane.fahim"], "founder": {"@type": "Person", "@id": "https://fperf-prepa.fr/#chetouane-fahim", "name": "Chetouane Fahim", "jobTitle": "Coach sportif diplômé d'État, préparateur physique", "hasCredential": {"@type": "EducationalOccupationalCredential", "credentialCategory": "Carte professionnelle d'éducateur sportif", "identifier": "03825ED0496", "recognizedBy": {"@type": "GovernmentOrganization", "name": "Ministère chargé des Sports"}}, "knowsAbout": ["Préparation physique", "Sports de combat", "Judo", "Boxe anglaise", "Musculation", "Prévention des TMS"]}, "makesOffer": [{"@type": "Offer", "name": "Séance de coaching individuel", "price": "70", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Pack 5 séances individuelles", "price": "300", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Pack 10 séances individuelles", "price": "500", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Pack 20 séances individuelles", "price": "800", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Bilan personnalisé", "price": "0", "priceCurrency": "EUR"}]}, {"@type": "WebSite", "@id": "https://fperf-prepa.fr/#site", "url": "https://fperf-prepa.fr/", "name": "FPERF", "inLanguage": "fr-FR"}]}</script>
-<link rel="stylesheet" href="style.css?v=1797080029">
+<link rel="stylesheet" href="style.css?v=1797081318">
 </head>
 <body>
 <a class="evitement" href="#contenu">Aller au contenu</a>
@@ -243,7 +243,7 @@
         <div class="offert"><strong>Bilan personnalisé offert</strong><a class="btn btn-o btn-s" href="#contact">Le réserver</a></div>
       </div>
       <div class="carte">
-        <p class="carte-h">En groupe <span>2 à 5 personnes</span></p>
+        <p class="carte-h">En groupe <span>Prix par personne · 2 à 5 pers.</span></p>
         <table class="groupe">
           <thead><tr><th scope="col">Formule</th><th scope="col">2 pers.</th><th scope="col">3 pers.</th><th scope="col">4 pers.</th><th scope="col">5 pers.</th></tr></thead>
           <tbody>
@@ -353,7 +353,7 @@
         </div>
         <p class="contact-zone">Grenoble · réponse rapide, 7 j/7</p>
       </aside>
-      <form action="#" method="post" aria-label="Demande de bilan" class="form-bilan">
+      <form action="[À CONFIRMER — DAVID : adresse du service de formulaire /f/fperf-prepa]" method="post" aria-label="Demande de bilan" class="form-bilan" data-bd-form="bilan" data-merci="merci/" data-telephone="06 83 32 92 62">
         <div class="duo">
           <div class="champ"><label for="nom">Nom</label><input id="nom" name="nom" autocomplete="name" required></div>
           <div class="champ"><label for="mail">E-mail</label><input id="mail" name="email" type="email" autocomplete="email" required></div>
@@ -365,11 +365,14 @@
           <label class="puce"><input type="checkbox" name="objectif" value="Posture / mobilité"><svg class="ico-ok" aria-hidden="true"><use href="#n-check"/></svg><span>Posture / mobilité</span></label>
           <label class="puce"><input type="checkbox" name="objectif" value="Entreprise"><svg class="ico-ok" aria-hidden="true"><use href="#n-check"/></svg><span>Entreprise</span></label>
         </div></fieldset>
-        <div class="champ"><label for="msg">Message</label><textarea id="msg" name="message" rows="3" required></textarea></div>
+        <div class="champ"><label for="tel">Téléphone <i>(facultatif)</i></label><input id="tel" name="telephone" type="tel" autocomplete="tel"></div>
+        <div class="champ"><label for="msg">Message</label><textarea id="msg" name="message" rows="3" required aria-describedby="msg-aide"></textarea><p class="aide-champ" id="msg-aide">Pas d'informations de santé ici : on en parle lors du bilan.</p></div>
+        <p class="piege" aria-hidden="true"><label>Ne pas remplir <input name="site_web" tabindex="-1" autocomplete="off"></label></p>
         <div class="form-bas">
-          <p class="rgpd">Tes coordonnées servent uniquement à répondre à ta demande. <a href="#">Confidentialité</a></p>
+          <p class="rgpd">Responsable : Chetouane Fahim (FPERF). Tes informations servent uniquement à répondre à ta demande et sont conservées 3 ans au plus après notre dernier échange. Tu peux y accéder, les corriger ou les faire effacer : <a href="politique-confidentialite/">confidentialité et droits</a>.</p>
           <button class="btn btn-o" type="submit">Envoyer</button>
         </div>
+        <p class="form-retour" data-form-retour role="alert" hidden></p>
       </form>
     </div>
   </div>
@@ -410,12 +413,12 @@
   <div class="wrap pied-bas">
     <p class="bd-signature">© <span data-annee>2026</span> Fperf — Digital experience by <a href="https://belledevanture.fr" target="_blank" rel="noopener">Belle Devanture</a></p>
     <p>SIRET 942 926 874 00010</p>
-    <nav aria-label="Liens légaux"><a href="#">Mentions légales</a><a href="#">Politique de confidentialité</a><button type="button">Gérer mes cookies</button></nav>
+    <nav aria-label="Liens légaux"><a href="mentions-legales/">Mentions légales</a><a href="politique-confidentialite/">Politique de confidentialité</a><a href="politique-confidentialite/#cookies">Cookies : aucun traceur</a></nav>
   </div>
 </footer>
 
 <nav aria-label="Contact rapide" class="barre-mobile"><a class="btn btn-o flottant" href="https://wa.me/33683329262"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg>Mon bilan offert</a><a class="flottant-ig" hidden href="https://www.instagram.com/chetouane.fahim" target="_blank" rel="noopener" aria-label="Instagram"><svg class="ico" aria-hidden="true"><use href="#i-ig"/></svg></a></nav>
-<script src="motion.js?v=1797080076" defer></script>
+<script src="motion.js?v=1797081318" defer></script>
 <script src="footer-gl.js?v=1797080029" defer></script>
 </body>
 </html>

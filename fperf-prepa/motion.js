@@ -222,3 +222,50 @@ document.querySelectorAll('[data-annee]').forEach(function (e) { e.textContent =
   var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); lancer(); } }, { threshold: 0.35 });
   io.observe(box);
 })();
+
+/* Formulaire de bilan : envoi au service Belle Devanture, suivi bdFormSent / bdFormFailed
+   (bdFormSent seulement après la vraie réponse positive { ok: true }). */
+(function () {
+  var CHAMPS = { nom: 1, telephone: 1, email: 1, message: 1, site_web: 1 };
+  document.querySelectorAll('form[data-bd-form]').forEach(function (form) {
+    var NOM = form.dataset.bdForm || 'contact', retour = form.querySelector('[data-form-retour]'), bouton = form.querySelector('button[type="submit"]');
+    function libelle(nom) {
+      var c = form.querySelector('[name="' + nom + '"]'), l = c && c.closest('fieldset') ? c.closest('fieldset').querySelector('legend') : (c && c.id ? form.querySelector('label[for="' + c.id + '"]') : null);
+      return l ? l.textContent.replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim() : nom;
+    }
+    function corps() {
+      var b = new URLSearchParams(), extra = {}, fd = new FormData(form);
+      fd.forEach(function (v, k) { v = String(v).trim(); if (k.charAt(0) === '_' || CHAMPS[k]) b.append(k, v); else if (v) (extra[k] = extra[k] || []).push(v); });
+      var lignes = Object.keys(extra).map(function (k) { return libelle(k) + ' : ' + extra[k].join(', '); });
+      if (lignes.length) b.set('message', lignes.join('\n') + (b.get('message') ? '\n\n' + b.get('message') : ''));
+      return b;
+    }
+    function echec(details) {
+      if (typeof window.bdFormFailed === 'function') window.bdFormFailed(NOM);
+      if (bouton) bouton.disabled = false;
+      if (!retour) return;
+      var base = details.length ? 'Ta demande n’est pas partie : ' + details.join(' ') : 'Ta demande n’est pas partie. Réessaie dans un instant.';
+      retour.textContent = base + (form.dataset.telephone ? ' Tu peux aussi appeler ou écrire sur WhatsApp au ' + form.dataset.telephone + '.' : '');
+      retour.hidden = false;
+    }
+    form.addEventListener('submit', function (e) {
+      if (typeof window.fetch !== 'function') return;
+      e.preventDefault();
+      if (retour) retour.hidden = true;
+      if (bouton) bouton.disabled = true;
+      var adresse = form.getAttribute('action') || '';
+      if (!/^https:\/\//.test(adresse)) { echec([]); return; }
+      fetch(adresse, { method: 'POST', headers: { Accept: 'application/json' }, body: corps() })
+        .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { r: r, d: d }; }); })
+        .then(function (x) {
+          if (x.r.ok && x.d && x.d.ok === true) {
+            if (typeof window.bdFormSent === 'function') window.bdFormSent(NOM);
+            setTimeout(function () { window.location.assign(form.dataset.merci || 'merci/'); }, 350);
+            return;
+          }
+          echec(x.d && Array.isArray(x.d.erreurs) ? x.d.erreurs.filter(function (t) { return typeof t === 'string'; }) : []);
+        })
+        .catch(function () { echec([]); });
+    });
+  });
+})();

@@ -1072,3 +1072,20 @@ header .btn,.ig-top{flex-shrink:0}
 .page-404 .lead{margin:18px 0 26px;max-width:520px}
 .page-404-pied{padding:24px 16px;text-align:center;font-size:.8rem;color:var(--gris-2);border-top:1px solid var(--ligne)}
 .page-404-pied a{color:var(--creme)}
+/* Pages légales */
+.legal{padding:clamp(48px,8vw,100px) 0 80px}
+.legal-in{max-width:760px}
+.legal .h2 em{font-style:normal;color:var(--orange)}
+.legal h2:not(.h2){font:800 1.5rem/1.1 var(--display);text-transform:uppercase;margin:38px 0 12px;color:var(--creme)}
+.legal p,.legal li{color:var(--gris);line-height:1.65}
+.legal p+p{margin-top:10px}
+.legal ul{padding-left:20px;display:grid;gap:6px}
+.legal a{color:var(--creme);text-underline-offset:3px}
+.legal strong{color:var(--creme)}
+.legal .ctas{margin-top:26px}
+.legal .maj{margin-top:30px;font-size:.85rem}
+/* Formulaire : aide, retour, piège à robots */
+.aide-champ{font-size:.78rem;color:var(--gris-2);margin-top:6px}
+.form-retour{margin-top:14px;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,106,19,.5);background:rgba(255,106,19,.08);color:var(--creme);font-size:.9rem}
+.piege{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.carte-h span{text-align:right}
