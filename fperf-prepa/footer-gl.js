@@ -13,7 +13,7 @@
   var N = window.innerWidth < 700 ? 11000 : 26000;
   var W = 1600, H = 300;
   var cible = new Float32Array(N * 2), pos = new Float32Array(N * 2), vit = new Float32Array(N * 2);
-  var gpu = new Float32Array(N * 3), rnd = new Float32Array(N);
+  var gpu = new Float32Array(N * 3), rnd = new Float32Array(N), coul = new Float32Array(N);
   var asp = 3, ondes = [], souris = { x: 9, y: 9, vx: 0, vy: 0, dedans: false };
 
   function bruit(x, y) {
@@ -23,18 +23,32 @@
     H = Math.max(120, Math.round(W / Math.max(asp, 1.2)));
     var c = document.createElement('canvas'); c.width = W; c.height = H;
     var x = c.getContext('2d'); x.fillStyle = '#fff';
+    // emblème (triangle et F de Fahim) + « FPERF » crème + point orange
+    var CREME = '#f4ece4', ORANGE = '#ff6a13';
     x.font = '800 100px "Barlow Condensed", Impact, sans-serif';
-    var l100 = x.measureText('FPERF.').width / 100;
-    var fs = Math.min(H * 1.12, (W * 0.94) / l100);
+    var lMot = x.measureText('FPERF').width / 100, lPt = x.measureText('.').width / 100;
+    // à 100 px de police : capitales ≈ 70 px de haut ; emblème carré de 78 px, écart de 16 px
+    var emb = 0.78, ecart = 0.16, larg = emb + ecart + lMot + lPt, haut = 0.82;
+    var fs = Math.min((H * 0.92) / haut, (W * 0.95) / larg);
+    var x0 = (W - larg * fs) / 2, base = H / 2 + fs * 0.35;
+    // emblème
+    var e = emb * fs, ex = x0, ey = H / 2 - e / 2;
+    x.save(); x.translate(ex, ey); x.scale(e / 100, e / 100);
+    x.fillStyle = CREME; x.fill(new Path2D('M3 7H97L87 26H31.5L40.2 43H47.5L44 50.5 58.8 79 50 96Z'));
+    x.fillStyle = ORANGE; x.fill(new Path2D('M53.5 32.5H83.6L63.6 71 53.6 52H59.6L56.2 44.5H50.2Z'));
+    x.restore();
+    // mot et point
     x.font = '800 ' + fs + 'px "Barlow Condensed", Impact, sans-serif';
-    x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText('FPERF.', W / 2, H / 2 + fs * 0.04);
-    var d = x.getImageData(0, 0, W, H).data, pts = [];
-    for (var y = 0; y < H; y++) for (var i = 0; i < W; i++) if (d[(y * W + i) * 4 + 3] > 140) pts.push(i, y);
+    x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    var xm = x0 + (emb + ecart) * fs;
+    x.fillStyle = CREME; x.fillText('FPERF', xm, base);
+    x.fillStyle = ORANGE; x.fillText('.', xm + lMot * fs, base);
+    var d = x.getImageData(0, 0, W, H).data, pts = [], col = [];
+    for (var y = 0; y < H; y++) for (var i = 0; i < W; i++) { var q = (y * W + i) * 4; if (d[q + 3] > 140) { pts.push(i, y); col.push(d[q + 2] < 120 ? 1 : 0); } }
     var n = pts.length / 2;
     for (var k = 0; k < N; k++) {
       var j = (Math.random() * n) | 0, tx = (pts[j * 2] + Math.random()) / W * 2 - 1, ty = -((pts[j * 2 + 1] + Math.random()) / H * 2 - 1);
-      cible[k * 2] = tx; cible[k * 2 + 1] = ty;
+      cible[k * 2] = tx; cible[k * 2 + 1] = ty; coul[k] = col[j];
       if (premier) {
         // départ : dispersés, ils se rassemblent à l'arrivée
         pos[k * 2] = (Math.random() * 2 - 1) * 1.2; pos[k * 2 + 1] = (Math.random() * 2 - 1) * 1.6;
@@ -45,14 +59,17 @@
   }
 
   var vs = [
-    'attribute vec3 aP; attribute float aR; uniform float uPx; varying float vH; varying float vR;',
-    'void main(){ gl_Position = vec4(aP.xy, 0.0, 1.0); vH = aP.z; vR = aR;',
+    'attribute vec3 aP; attribute float aR; attribute float aC; uniform float uPx; varying float vH; varying float vR; varying float vC;',
+    'void main(){ gl_Position = vec4(aP.xy, 0.0, 1.0); vH = aP.z; vR = aR; vC = aC;',
     '  gl_PointSize = uPx * (1.45 + aR*0.9) * (1.0 + min(aP.z, 1.0)*1.3); }'].join('\n');
   var fs = [
-    'precision mediump float; varying float vH; varying float vR;',
+    'precision mediump float; varying float vH; varying float vR; varying float vC;',
     'void main(){ vec2 c = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.36, length(c));',
     '  vec3 sombre = vec3(0.62,0.20,0.0), orange = vec3(1.0,0.416,0.075), clair = vec3(1.0,0.60,0.25);',
-    '  vec3 froid = vR < 0.5 ? mix(sombre, orange, vR*2.0) : mix(orange, clair, (vR-0.5)*2.0);',
+    '  vec3 fOr = vR < 0.5 ? mix(sombre, orange, vR*2.0) : mix(orange, clair, (vR-0.5)*2.0);',
+    '  vec3 cSom = vec3(0.66,0.60,0.55), creme = vec3(0.957,0.925,0.894), blanc = vec3(1.0,0.99,0.97);',
+    '  vec3 fCr = vR < 0.5 ? mix(cSom, creme, vR*2.0) : mix(creme, blanc, (vR-0.5)*2.0);',
+    '  vec3 froid = mix(fCr, fOr, vC);',
     '  vec3 chaud = mix(vec3(1.0,0.55,0.12), vec3(1.0,0.80,0.42), smoothstep(0.5, 1.4, vH));',
     '  vec3 col = mix(froid, chaud, smoothstep(0.05, 0.6, vH));',
     '  float bord = smoothstep(0.5, 0.32, length(c));',
@@ -63,6 +80,7 @@
   gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
   gl.useProgram(prog);
   var bufP = gl.createBuffer(), bufR = gl.createBuffer();
+  var bufC = gl.createBuffer(), locC = gl.getAttribLocation(prog, 'aC');
   var locP = gl.getAttribLocation(prog, 'aP'), locR = gl.getAttribLocation(prog, 'aR'), uPx = gl.getUniformLocation(prog, 'uPx');
 
   function taille() {
@@ -174,12 +192,14 @@
     if (reduit) { visible = true; demarre(); setTimeout(function () { visible = false; }, 2500); }
   });
   canvas.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var r = canvas.getBoundingClientRect(); coupDeGant(r.width * 0.42, r.height * 0.5, 0, 1.7); setTimeout(function () { if (gant) gant.classList.remove('vu'); }, 700); } });
-  var rz = 0; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { var a = asp; taille(); if (Math.abs(asp - a) / a > 0.08) mot(false); }, 150); });
+  var rz = 0; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { var a = asp; taille(); if (Math.abs(asp - a) / a > 0.08) { mot(false); envoieCoul(); } }, 150); });
 
+  function envoieCoul() { gl.bindBuffer(gl.ARRAY_BUFFER, bufC); gl.bufferData(gl.ARRAY_BUFFER, coul, gl.STATIC_DRAW); gl.enableVertexAttribArray(locC); gl.vertexAttribPointer(locC, 1, gl.FLOAT, false, 0, 0); }
   function init() {
     taille(); mot(true);
     gl.bindBuffer(gl.ARRAY_BUFFER, bufR); gl.bufferData(gl.ARRAY_BUFFER, rnd, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(locR); gl.vertexAttribPointer(locR, 1, gl.FLOAT, false, 0, 0);
+    envoieCoul();
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     taille(); hote.classList.add('gl-ok');
     if (reduit) { for (var i = 0; i < N * 2; i++) pos[i] = cible[i]; pas(0); dessine(); return; }
