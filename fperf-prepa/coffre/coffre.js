@@ -201,10 +201,10 @@
     for (j = 0; j < R - 1; j++) for (i = 0; i < C - 1; i++) { n = j * C + i; idx[p++] = n; idx[p++] = n + C; idx[p++] = n + 1; idx[p++] = n + 1; idx[p++] = n + C; idx[p++] = n + C + 1; }
 
     /* -- simulation -- */
-    var temps = 0, tTire = -1, G = 1500 * ech;
+    var temps = 0, tTire = -1, G = 1050 * ech;
     function pas(dt) {
       var dt2 = dt * dt, tt = tTire >= 0 ? temps - tTire : -1, e = 0, serre = 1;
-      if (tt >= 0) { var kk = tt / 1.25; e = kk * kk; serre = Math.max(0.25, 1 - 0.75 * Math.min(1, kk * 1.6)); }
+      if (tt >= 0) { var kk = tt / 2.3; e = kk * kk * (0.35 + 0.65 * kk); serre = Math.max(0.25, 1 - 0.75 * Math.min(1, tt / 1.1)); }
       for (n = 0; n < N; n++) {
         q = n * 3;
         if (tenu[n]) { // la main : elle resserre le tissu dans le poing et part en haut à droite, vers nous
@@ -253,9 +253,7 @@
       ' if(uOmbre>.5){gl_FragColor=vec4(0.,0.,0.,.085);return;}' +
       ' vec3 N=normalize(vN);vec3 V=normalize(vec3(0.,0.,uD)-vP);' +
       // petits froissements du tissu : relief fin ajouté à la normale
-      ' vec2 pt=vU*uTaille/230.;float e=.3;float b0=fbm(pt);vec2 gr=vec2(fbm(pt+vec2(e,0.))-b0,fbm(pt+vec2(0.,e))-b0)/e;' +
-      ' N=normalize(N+vec3(-gr.x,gr.y,0.)*.09);' +
-      ' bool dos=dot(N,V)<0.;if(dos)N=-N;' +
+            ' bool dos=dot(N,V)<0.;if(dos)N=-N;' +
       ' vec3 L=normalize(vec3(-.5+.28*sin(uT*.8),.62,.72));vec3 L2=normalize(vec3(.75,-.15,.45));' +
       ' float nl=max(dot(N,L),0.);float dif=nl*.85+.15*max(dot(N,L2),0.);' +
       ' vec3 Hh=normalize(L+V);float nh=max(dot(N,Hh),0.);' +
@@ -263,7 +261,7 @@
       ' float spec=pow(nh,40.)*.45+pow(nh,8.)*.24+ani*.2;' +     // satin : reflet, voile brillant et reflet étiré dans le sens du fil
       ' float nv=max(dot(N,V),0.);float fres=pow(1.-nv,3.);' +
       ' float creux=smoothstep(.55,1.,N.z);' +                    // les flancs des plis sont plus sombres
-      ' float trame=.93+.07*sin(vU.x*uTaille.x*1.9)*sin(vU.y*uTaille.y*1.9);' +
+      ' float trame=1.;' +
       ' vec4 lg=texture2D(uLogo,vU);' +
       ' vec3 base=vec3(.105,.098,.094);vec3 lustre=vec3(1.,.95,.9);' +
       ' if(dos){base=vec3(.78,.29,.03);lustre=vec3(1.,.75,.5);}' +
@@ -285,8 +283,9 @@
     var uDec = U('uDec'), uOmbre = U('uOmbre'), uT = U('uT');
     // le logo brodé sur la housse : crème dans le canal rouge, orange dans le canal vert
     (function () {
-      var t = document.createElement('canvas'); t.width = t.height = 1024; var g = t.getContext('2d');
-      g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024); g.scale(1024 / LX, 1024 / LY);
+      var TX = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048, W < 700 ? 2048 : 4096);
+      var t = document.createElement('canvas'); t.width = t.height = TX; var g = t.getContext('2d');
+      g.fillStyle = '#000'; g.fillRect(0, 0, TX, TX); g.scale(TX / LX, TX / LY);
       var larg = Math.min(W * 0.46, H * 0.9), fs = larg / 2.75, em = fs * 0.78, ecart = fs * 0.16;
       g.font = '800 ' + fs + 'px "Barlow Condensed", Impact, sans-serif'; g.textBaseline = 'alphabetic';
       var lMot = g.measureText('FPERF').width, lPt = g.measureText('.').width, tot = em + ecart + lMot + lPt;
@@ -303,6 +302,7 @@
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, t);
       gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      var an = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.uniform1i(U('uLogo'), 0);
     })();
@@ -331,16 +331,9 @@
       if (fini) return;
       var brut = (now - (dernier || now)) / 1000, dt = Math.min(brut, 1 / 18) || 1 / 60; dernier = now; temps += dt;
       // appareil lent : on baisse la définition de la housse plutôt que de ralentir le mouvement
-      if (brut > 0 && ++images > 2) { // les deux premières images (compilation) ne comptent pas
-        cumul += brut;
-        if ((images - 2) % 8 === 0) {
-          if (cumul / 8 > 0.03 && qualite > 0.3) { qualite *= 0.55; cv.width = Math.round(W * dpr * qualite); cv.height = Math.round(H * dpr * qualite); gl.viewport(0, 0, cv.width, cv.height); }
-          cumul = 0;
-        }
-      }
       if (tTire >= 0) { var sous = Math.max(3, Math.ceil(dt * 170)); for (var u = 0; u < sous; u++) pas(dt / sous); }
       dessine();
-      if (tTire >= 0 && ((temps - tTire > 1.0 && dehors()) || temps - tTire > 3.4)) { termine(); return; }
+      if (tTire >= 0 && ((temps - tTire > 1.8 && dehors()) || temps - tTire > 5.5)) { termine(); return; }
       requestAnimationFrame(boucle);
     }
     function termine() { if (fini) return; fini = true; cv.style.opacity = '0'; setTimeout(function () { cv.remove(); var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }, 380); if (apres) apres(); }
