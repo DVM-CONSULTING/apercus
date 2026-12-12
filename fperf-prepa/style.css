@@ -1025,3 +1025,50 @@ header .btn,.ig-top{flex-shrink:0}
 .pied-gl{height:clamp(120px,15vw,230px);margin:6px 0 30px}
 .pied-gl .pied-geant{font-size:clamp(4rem,15vw,13rem)!important;line-height:1}
 @media (max-width:900px){.pied-gl{height:34vw;min-height:118px;margin-bottom:46px}}
+
+/* ===== Corrections de l'audit de livraison ===== */
+/* lien d'évitement et texte réservé aux lecteurs d'écran */
+.evitement{position:absolute;left:12px;top:-60px;z-index:200;background:var(--orange);color:#140800;font:600 .95rem var(--texte);padding:12px 18px;border-radius:999px;text-decoration:none;transition:top .2s}
+.evitement:focus{top:12px;outline:3px solid #fff;outline-offset:2px}
+#contenu:focus{outline:none}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.ancre{display:block;position:relative;top:-90px;height:0;visibility:hidden}
+/* bouton pause des animations */
+.ticker-zone{position:relative}
+.pause-anim{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 10px;border-radius:999px;border:1px solid rgba(244,236,228,.35);background:rgba(13,11,10,.78);color:var(--creme);font:600 .78rem var(--texte);cursor:pointer;backdrop-filter:blur(6px)}
+.pause-anim:hover{border-color:var(--orange-2)}
+.pause-anim:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
+.pa-ico{position:relative;width:14px;height:14px;flex:none}
+.pa-ico:before,.pa-ico:after{content:"";position:absolute;top:1px;bottom:1px;width:4px;border-radius:1px;background:currentColor}
+.pa-ico:before{left:2px}.pa-ico:after{right:2px}
+.anim-pause .pa-ico:before{left:3px;width:0;height:0;top:0;bottom:auto;background:none;border-left:11px solid currentColor;border-block:7px solid transparent;border-radius:0}
+.anim-pause .pa-ico:after{display:none}
+.ticker-zone .pause-anim{position:absolute;right:max(16px,calc((100vw - var(--max))/2));top:50%;translate:0 -50%;z-index:6}
+.ticker-zone .pause-anim .pa-txt,.pa-bande .pa-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ticker-zone .pause-anim,.pa-bande{width:40px;padding:0;justify-content:center}
+.pa-film{margin-top:14px}
+.pa-bande{display:flex;margin:0 0 12px auto;margin-right:max(16px,calc((100vw - var(--max))/2))}
+.anim-pause .ticker div,.anim-pause .piste,.anim-pause .film-rond,.anim-pause .ech-ruban:after{animation-play-state:paused!important}
+.ticker-zone:hover .ticker div,.ticker-zone:focus-within .ticker div,.bande-tuiles:focus-within .piste{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.pause-anim{display:none}}
+@media (hover:none),(max-width:900px){.pa-bande{display:none}}
+/* barre fixe du bas : ce qui reçoit le focus défile au-dessus d'elle */
+@media (max-width:900px){html{scroll-padding-bottom:96px}}
+/* fenêtre du film : toujours dans l'écran, même en paysage */
+.film-modal{width:min(1100px,94vw,calc((100dvh - 120px) * 16 / 9));max-height:calc(100dvh - 24px);overflow:visible}
+.film-complet{max-height:calc(100dvh - 120px);object-fit:contain}
+@media (max-height:560px){
+  .film-modal{width:min(94vw,calc((100dvh - 24px) * 16 / 9))}
+  .film-complet{max-height:calc(100dvh - 24px)}
+  .film-fermer{top:8px;right:8px;z-index:2;background:rgba(13,11,10,.8)}
+}
+/* contraste du texte sombre sur les bandes orange (au moins 4,5:1 partout) */
+.cta-bande{background:linear-gradient(120deg,#e85a0a,var(--orange))}
+/* pied de page : sans WebGL, le canvas reste hors de l'ordre de tabulation */
+.pied-gl:not(.gl-ok) canvas{visibility:hidden}
+.page-404{min-height:80vh;display:grid;align-items:center;padding:60px 0}
+.page-404 .marque{display:inline-flex;margin-bottom:40px}
+.page-404 .h2 em{font-style:normal;color:var(--orange)}
+.page-404 .lead{margin:18px 0 26px;max-width:520px}
+.page-404-pied{padding:24px 16px;text-align:center;font-size:.8rem;color:var(--gris-2);border-top:1px solid var(--ligne)}
+.page-404-pied a{color:var(--creme)}

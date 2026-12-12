@@ -14,7 +14,7 @@
   var W = 1600, H = 300;
   var cible = new Float32Array(N * 2), pos = new Float32Array(N * 2), vit = new Float32Array(N * 2);
   var gpu = new Float32Array(N * 3), rnd = new Float32Array(N), coul = new Float32Array(N);
-  var asp = 3, ondes = [], souris = { x: 9, y: 9, vx: 0, vy: 0, dedans: false };
+  var NA = N, lent = 0, mesures = 0, asp = 3, ondes = [], souris = { x: 9, y: 9, vx: 0, vy: 0, dedans: false };
 
   function bruit(x, y) {
     return (Math.sin(x * 9.1 + y * 3.7) + Math.sin(x * 23.3 - y * 15.9) * 0.6 + Math.sin(x * 51.7 + y * 47.1) * 0.35 + Math.sin(y * 71.3) * 0.25) / 2.2 * 0.5 + 0.5;
@@ -101,7 +101,7 @@
     for (o = 0; o < ondes.length; o++) ondes[o].t += dt;
     while (ondes.length && ondes[0].t > 1.4) ondes.shift();
     var sv = Math.min(Math.hypot(souris.vx, souris.vy) * 6, 1.5);
-    for (i = 0; i < N; i++) {
+    for (i = 0; i < NA; i++) {
       var ix = i * 2, x = pos[ix], y = pos[ix + 1], vx = vit[ix], vy = vit[ix + 1];
       // ressort vers la lettre
       vx += (cible[ix] - x) * 0.035; vy += (cible[ix + 1] - y) * 0.035;
@@ -126,7 +126,7 @@
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.bindBuffer(gl.ARRAY_BUFFER, bufP); gl.bufferData(gl.ARRAY_BUFFER, gpu, gl.DYNAMIC_DRAW);
     gl.enableVertexAttribArray(locP); gl.vertexAttribPointer(locP, 3, gl.FLOAT, false, 0, 0);
-    gl.drawArrays(gl.POINTS, 0, N);
+    gl.drawArrays(gl.POINTS, 0, NA);
   }
 
   var visible = false, lance = false, dernier = 0, auto = 0;
@@ -134,9 +134,14 @@
     if (!visible) { lance = false; return; }
     var dt = Math.min((t - dernier) / 1000, 0.05); dernier = t;
     // sans interaction, un coup part tout seul de temps en temps : le pied de page vit
-    auto += dt; if (!souris.dedans && auto > 4.5) { auto = 0; var rr = canvas.getBoundingClientRect(), gauche = Math.random() < 0.5; coupDeGant(rr.width * (0.3 + Math.random() * 0.4), rr.height * (0.35 + Math.random() * 0.3), gauche ? (Math.random() - 0.5) * 0.6 : Math.PI + (Math.random() - 0.5) * 0.6, 1.2); setTimeout(function () { if (!souris.dedans && gant) gant.classList.remove('vu'); }, 650); }
+    // appareil trop lent : moins de points, puis repli statique si ça ne suffit pas
+    if (dt > 0) { mesures++; lent = lent * 0.95 + (dt > 0.045 ? 0.05 : 0); }
+    if (mesures === 90 && lent > 0.5) { NA = Math.floor(N * 0.4); }
+    if (mesures === 200 && lent > 0.5) { arret(); return; }
+    auto += dt; if (!document.documentElement.classList.contains('anim-pause') && !souris.dedans && auto > 4.5) { auto = 0; var rr = canvas.getBoundingClientRect(), gauche = Math.random() < 0.5; coupDeGant(rr.width * (0.3 + Math.random() * 0.4), rr.height * (0.35 + Math.random() * 0.3), gauche ? (Math.random() - 0.5) * 0.6 : Math.PI + (Math.random() - 0.5) * 0.6, 1.2); setTimeout(function () { if (!souris.dedans && gant) gant.classList.remove('vu'); }, 650); }
     pas(dt); dessine(); requestAnimationFrame(boucle);
   }
+  function arret() { visible = false; lance = false; hote.classList.remove('gl-ok'); canvas.tabIndex = -1; }
   function demarre() { if (!lance && visible) { lance = true; dernier = performance.now(); requestAnimationFrame(boucle); } }
 
   function versGL(e) {
@@ -201,7 +206,7 @@
     gl.enableVertexAttribArray(locR); gl.vertexAttribPointer(locR, 1, gl.FLOAT, false, 0, 0);
     envoieCoul();
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    taille(); hote.classList.add('gl-ok');
+    taille(); hote.classList.add('gl-ok'); canvas.tabIndex = 0;
     if (reduit) { for (var i = 0; i < N * 2; i++) pos[i] = cible[i]; pas(0); dessine(); return; }
     new IntersectionObserver(function (e) { visible = e[0].isIntersecting; demarre(); }, { threshold: 0.15 }).observe(canvas);
   }
