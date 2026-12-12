@@ -4,8 +4,8 @@
    que sous forme d'empreinte SHA-256. Ouverture : cadran, boulons, porte, puis le
    drap de satin qu'on retire (simulation de tissu, sans bibliothèque). */
 (function () {
-  var EMPREINTE = 'be86c032eae5e966e4250324b088c21a3ca234d121093ffb0e41bdda75d80342';
-  var LONGUEUR = 5, CLE = 'fperf-coffre-ouvert';
+  var EMPREINTE = '158a323a7ba44870f23d96f1516dd70aa48e9a72db4ebb026b0a89e212a208ab';
+  var LONGUEUR = 4, CLE = 'fperf-coffre-ouvert';
   var html = document.documentElement;
   var force = /[?&]coffre\b/.test(location.search);
   try { if (!force && sessionStorage.getItem(CLE) === '1') { html.classList.remove('coffre-ferme'); return; } } catch (e) {}
