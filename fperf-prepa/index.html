@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d0b0a">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LocalBusiness", "@id": "https://fperf-prepa.fr/#fperf", "name": "FPERF", "alternateName": "Fperf | Chetouane Fahim", "description": "Coach sportif diplômé d'État et préparateur physique à Grenoble : coaching privé, préparation physique, préparation aux sports de combat, prévention des TMS en entreprise.", "url": "https://fperf-prepa.fr/", "telephone": "+33683329262", "image": "https://fperf-prepa.fr/img/og.jpg", "logo": "https://fperf-prepa.fr/favicon.svg", "slogan": "Train hard. Win together.", "priceRange": "30 € – 800 €", "address": {"@type": "PostalAddress", "addressLocality": "Grenoble", "addressRegion": "Auvergne-Rhône-Alpes", "addressCountry": "FR"}, "areaServed": [{"@type": "City", "name": "Grenoble"}, {"@type": "AdministrativeArea", "name": "Isère"}], "sameAs": ["https://www.instagram.com/chetouane.fahim"], "founder": {"@type": "Person", "@id": "https://fperf-prepa.fr/#chetouane-fahim", "name": "Chetouane Fahim", "jobTitle": "Coach sportif diplômé d'État, préparateur physique", "hasCredential": {"@type": "EducationalOccupationalCredential", "credentialCategory": "Carte professionnelle d'éducateur sportif", "identifier": "03825ED0496", "recognizedBy": {"@type": "GovernmentOrganization", "name": "Ministère chargé des Sports"}}, "knowsAbout": ["Préparation physique", "Sports de combat", "Judo", "Boxe anglaise", "Musculation", "Prévention des TMS"]}, "makesOffer": [{"@type": "Offer", "name": "Séance de coaching individuel", "price": "70", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Pack 5 séances individuelles", "price": "300", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Pack 10 séances individuelles", "price": "500", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Pack 20 séances individuelles", "price": "800", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Bilan personnalisé", "price": "0", "priceCurrency": "EUR"}]}, {"@type": "WebSite", "@id": "https://fperf-prepa.fr/#site", "url": "https://fperf-prepa.fr/", "name": "FPERF", "inLanguage": "fr-FR"}]}</script>
-<link rel="stylesheet" href="style.css?v=1797029538">
+<link rel="stylesheet" href="style.css?v=1797065294">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -210,11 +210,31 @@
     <div class="tarifs">
       <div class="carte">
         <p class="carte-h">Coaching individuel <span>one-to-one</span></p>
-        <div class="prix-grille">
-          <div class="prix-c"><b>70 €</b><span>1 séance</span></div>
-          <div class="prix-c"><b>300 €</b><span>5 séances</span></div>
-          <div class="prix-c"><b>500 €</b><span>10 séances</span></div>
-          <div class="prix-c meilleur"><b>800 €</b><span>20 séances</span></div>
+        <div class="echelle" data-echelle>
+          <p class="ech-lecture" aria-live="polite"><span class="ech-l-prix"><b data-l-ps>40</b> €<small>la séance</small></span><span class="ech-l-eco">Tu économises <span class="nw"><b data-l-eco>600</b> €</span><small data-l-n>avec 20 séances</small></span></p>
+          <div class="ech-cols" role="group" aria-label="Comparer les forfaits">
+          <button type="button" class="ech" data-n="1" data-ps="70" data-eco="0" aria-pressed="false" aria-label="1 séance : 70 €, soit 70 € la séance" style="--p:1.0000">
+            <span class="ech-badge ech-badge-0">Tarif de base</span>
+            <span class="ech-barre" aria-hidden="true"><span class="ech-eco"></span><span class="ech-paye"><b>70</b>€</span></span>
+            <span class="ech-total">70 €</span><span class="ech-n">1 séance</span>
+          </button>
+          <button type="button" class="ech" data-n="5" data-ps="60" data-eco="50" aria-pressed="false" aria-label="5 séances : 300 €, soit 60 € la séance, 50 € économisés" style="--p:0.8571">
+            <span class="ech-badge">−50 €</span>
+            <span class="ech-barre" aria-hidden="true"><span class="ech-eco"></span><span class="ech-paye"><b>60</b>€</span></span>
+            <span class="ech-total">300 €</span><span class="ech-n">5 séances</span>
+          </button>
+          <button type="button" class="ech" data-n="10" data-ps="50" data-eco="200" aria-pressed="false" aria-label="10 séances : 500 €, soit 50 € la séance, 200 € économisés" style="--p:0.7143">
+            <span class="ech-badge">−200 €</span>
+            <span class="ech-barre" aria-hidden="true"><span class="ech-eco"></span><span class="ech-paye"><b>50</b>€</span></span>
+            <span class="ech-total">500 €</span><span class="ech-n">10 séances</span>
+          </button>
+          <button type="button" class="ech est-actif" data-n="20" data-ps="40" data-eco="600" aria-pressed="true" aria-label="20 séances : 800 €, soit 40 € la séance, 600 € économisés" style="--p:0.5714">
+            <span class="ech-ruban">Meilleur prix</span><span class="ech-badge">−600 €</span>
+            <span class="ech-barre" aria-hidden="true"><span class="ech-eco"></span><span class="ech-paye"><b>40</b>€</span></span>
+            <span class="ech-total">800 €</span><span class="ech-n">20 séances</span>
+          </button>
+          </div>
+          <p class="ech-legende"><span><i class="ech-pastille-paye"></i>Ce que tu paies par séance</span><span><i class="ech-pastille-eco"></i>Ce que tu économises, par rapport à 70 € la séance</span></p>
         </div>
         <div class="offert"><strong>Bilan personnalisé offert</strong><a class="btn btn-o btn-s" href="#contact">Le réserver</a></div>
       </div>
@@ -390,7 +410,7 @@
 </footer>
 
 <nav aria-label="Contact rapide" class="barre-mobile"><a class="btn btn-o flottant" href="https://wa.me/33683329262"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg>Mon bilan offert</a><a class="flottant-ig" hidden href="https://www.instagram.com/chetouane.fahim" target="_blank" rel="noopener" aria-label="Instagram"><svg class="ico" aria-hidden="true"><use href="#i-ig"/></svg></a></nav>
-<script src="motion.js?v=1797029957" defer></script>
+<script src="motion.js?v=1797065266" defer></script>
 <script src="footer-gl.js?v=1797028727" defer></script>
 </body>
 </html>

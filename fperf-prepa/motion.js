@@ -125,3 +125,41 @@
     document.querySelectorAll('.b-carte').forEach(function (c) { c.hidden = !!b.dataset.f && c.dataset.rub !== b.dataset.f; });
   });
 })();
+
+/* Échelle des forfaits : apparition, choix d'un forfait, compteurs */
+(function () {
+  var box = document.querySelector('[data-echelle]'); if (!box) return;
+  var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cols = [].slice.call(box.querySelectorAll('.ech'));
+  var lecture = box.querySelector('.ech-lecture');
+  var lPs = box.querySelector('[data-l-ps]'), lEco = box.querySelector('[data-l-eco]'), lN = box.querySelector('[data-l-n]');
+  cols.forEach(function (c, i) { c.style.setProperty('--i', i); });
+  function compte(el, de, a, ms) {
+    if (reduit || de === a) { el.textContent = a; return; }
+    var t0 = null;
+    (function pas(t) {
+      if (!t0) t0 = t; var k = Math.min(1, (t - t0) / ms); k = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(de + (a - de) * k);
+      if (k < 1) requestAnimationFrame(pas);
+    })(performance.now()); requestAnimationFrame(function (t) { t0 = t; });
+  }
+  var cour = { ps: 70, eco: 0 };
+  function choisir(c, duree) {
+    cols.forEach(function (x) { var on = x === c; x.classList.toggle('est-actif', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    var ps = +c.dataset.ps, eco = +c.dataset.eco, n = +c.dataset.n;
+    compte(lPs, cour.ps, ps, duree || 500); compte(lEco, cour.eco, eco, duree || 500);
+    lN.textContent = n > 1 ? 'avec ' + n + ' séances' : 'sans forfait';
+    cour = { ps: ps, eco: eco };
+    if (!reduit) { lecture.classList.remove('flash'); void lecture.offsetWidth; lecture.classList.add('flash'); }
+  }
+  cols.forEach(function (c) {
+    c.addEventListener('click', function () { choisir(c); });
+    c.addEventListener('mouseenter', function () { if (window.matchMedia('(hover:hover)').matches) choisir(c, 350); });
+  });
+  var meilleur = cols[cols.length - 1];
+  lPs.textContent = 70; lEco.textContent = 0;
+  function lancer() { box.classList.add('vu'); setTimeout(function () { choisir(meilleur, 1400); }, reduit ? 0 : 700); }
+  if (reduit || !('IntersectionObserver' in window)) { box.classList.add('vu'); choisir(meilleur, 0); return; }
+  var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); lancer(); } }, { threshold: 0.35 });
+  io.observe(box);
+})();
