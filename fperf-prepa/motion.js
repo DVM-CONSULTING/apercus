@@ -276,7 +276,7 @@ document.querySelectorAll('[data-annee]').forEach(function (e) { e.textContent =
 (function () {
   var sec = document.getElementById('multisport'); if (!sec) return;
   var D = {
-    combat: ['Tenir les rounds, frapper fort jusqu’au bout.', ['Explosivité', 'Cardio des rounds', 'Gainage et encaissement']],
+    combat: ['Tenir les rounds, frapper fort jusqu’au bout.', ['Explosivité', 'Cardio des rounds', 'Gainage et encaissement'], 'MMA · Boxe anglaise · Muay thaï · Kickboxing · Judo · Grappling'],
     tennis: ['Être en place à chaque frappe.', ['Appuis et déplacements latéraux', 'Explosivité', 'Épaules et poignets protégés']],
     football: ['Répéter les sprints jusqu’à la dernière minute.', ['Sprints répétés', 'Changements de direction', 'Ischios et genoux protégés']],
     course: ['Courir plus vite, plus longtemps, sans casse.', ['Puissance des jambes', 'Économie de course', 'Tendons et mollets protégés']],
@@ -295,6 +295,7 @@ document.querySelectorAll('[data-annee]').forEach(function (e) { e.textContent =
     onglets.forEach(function (x) { var on = x === o; x.setAttribute('aria-selected', on ? 'true' : 'false'); x.tabIndex = on ? 0 : -1; });
     panneau.setAttribute('aria-labelledby', o.id);
     acc.textContent = d[0];
+    var disc = panneau.querySelector('.multi-disciplines'); if (disc) { disc.textContent = d[2] || ''; disc.hidden = !d[2]; }
     liste.innerHTML = d[1].map(function (q) { return '<li>' + q + '</li>'; }).join('');
     panneau.classList.remove('change'); void panneau.offsetWidth; panneau.classList.add('change');
     var groupe = imgs.filter(function (im) { return im.dataset.pour === k; });
