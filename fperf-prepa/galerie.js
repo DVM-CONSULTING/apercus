@@ -155,7 +155,7 @@
   /* ---------- textes ---------- */
   function ecritLegende(i, anime) {
     var mots = D[i].c.split(' ');
-    legende.innerHTML = mots.map(function (m) { return '<span class="m"><span>' + m.replace(/[<>&]/g, '') + '</span></span>'; }).join(' ');
+    legende.innerHTML = '<span class="gal-tag"><span class="m"><span>' + D[i].k.replace(/[<>&]/g, '') + '</span></span></span>' + mots.map(function (m) { return '<span class="m"><span>' + m.replace(/[<>&]/g, '') + '</span></span>'; }).join(' ');
     cadreTxt.setAttribute('aria-label', 'Photo ' + (i + 1) + ' sur ' + N + ' : ' + D[i].a);
     if (anime && !reduit) gsap.fromTo(legende.querySelectorAll('.m > span'), { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: 'power3.out', stagger: 0.035, delay: 0.25 });
   }
@@ -262,6 +262,79 @@
     }, { rootMargin: '0px 0px -8% 0px' });
     vigs.forEach(function (v) { ioG.observe(v); });
   }
+
+
+  /* ---------- le mur : toile mouvante de toutes les photos ---------- */
+  (function () {
+    var mur = document.querySelector('.gal-mur'); if (!mur) return;
+    var toile = mur.querySelector('.gal-mur-toile');
+    var tuiles = D.map(function (d, i) {
+      var t = document.createElement('div'); t.className = 'gal-tuile'; t.dataset.i = i;
+      t.innerHTML = '<img alt="" decoding="async" draggable="false"><span class="gal-tuile-tag">' + d.k.replace(/[<>&]/g, '') + '</span>';
+      toile.appendChild(t); return t;
+    });
+    var MW, MH, cols, tw, th, cw, ch, gW, gH, fac = [], ox = 0, oy = 0, vx = 0, vy = 0, vivant = false, charge = false, entre = false;
+    function place() {
+      MW = mur.clientWidth; MH = mur.clientHeight;
+      var petit = MW < 760; cols = petit ? 4 : 8;
+      tw = petit ? MW / 2.3 : Math.max(MW / 6.4, 190); th = tw * 1.38; cw = tw + 12; ch = th + 12;
+      gW = cols * cw; gH = Math.ceil(N / cols) * ch;
+      for (var c = 0; c < cols; c++) fac[c] = 1 + ((c % 3) - 1) * 0.22;
+      tuiles.forEach(function (t) { t.style.width = tw + 'px'; t.style.height = th + 'px'; });
+      rend();
+    }
+    function mod(a, b) { return ((a % b) + b) % b; }
+    function rend() {
+      for (var i = 0; i < N; i++) {
+        var c = i % cols, r = Math.floor(i / cols);
+        var x = mod(c * cw + ox, gW) - cw;
+        var y = mod(r * ch + oy * fac[c] + (c % 2) * ch * 0.45, gH) - ch;
+        tuiles[i].style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+      }
+      var v = Math.min(1, Math.hypot(vx, vy) / 40);
+      mur.style.setProperty('--v', v.toFixed(3));
+    }
+    var tire = false, px0 = 0, py0 = 0, lx = 0, ly = 0, bouge = 0;
+    function tic() {
+      if (!vivant) return;
+      if (!tire) {
+        vx *= 0.94; vy *= 0.94;
+        if (!reduit) { ox += vx - 0.35; oy += vy - 0.5; } else { ox += vx; oy += vy; }
+      }
+      rend();
+    }
+    mur.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return; tire = true; bouge = 0; px0 = lx = e.clientX; py0 = ly = e.clientY; vx = vy = 0;
+      mur.setPointerCapture(e.pointerId); mur.classList.add('tire');
+    });
+    mur.addEventListener('pointermove', function (e) {
+      if (!tire) return;
+      var dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+      ox += dx; oy += dy; vx = dx; vy = dy; bouge += Math.abs(dx) + Math.abs(dy);
+      if (!vivant) rend();
+    });
+    function fin(e) {
+      if (!tire) return; tire = false; mur.classList.remove('tire');
+      if (bouge < 8) {
+        var el = document.elementFromPoint(e.clientX, e.clientY); var t = el && el.closest('.gal-tuile');
+        if (t) { vx = vy = 0; ouvre(+t.dataset.i, t); }
+      }
+    }
+    mur.addEventListener('pointerup', fin); mur.addEventListener('pointercancel', function () { tire = false; mur.classList.remove('tire'); });
+    function ouvre(i, t) {
+      if (!reduit) gsap.fromTo(t, { scale: 1 }, { scale: 0.92, duration: 0.15, yoyo: true, repeat: 1 });
+      scene.scrollIntoView({ behavior: reduit ? 'auto' : 'smooth', block: 'start' });
+      va(i, i >= cur ? 1 : -1, true);
+    }
+    new IntersectionObserver(function (es) {
+      var proche = es[0].isIntersecting;
+      if (proche && !charge) { charge = true; tuiles.forEach(function (t, i) { t.firstChild.src = 'img/galerie/' + D[i].s + '-m.webp'; }); }
+      vivant = proche;
+      if (proche && !entre && !reduit) { entre = true; gsap.from(mur.querySelectorAll('.gal-tuile img'), { scale: 0.4, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: { amount: 0.6, from: 'random' }, clearProps: 'transform,opacity' }); }
+    }, { rootMargin: '300px 0px' }).observe(mur);
+    window.addEventListener('resize', place);
+    place(); gsap.ticker.add(tic);
+  })();
 
   /* ---------- démarrage ---------- */
   var avecGL = initGL();
