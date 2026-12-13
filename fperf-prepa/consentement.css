@@ -1,0 +1,17 @@
+/* Bandeau de consentement : habillage aux couleurs FPERF (variables --bd-*). */
+.bd-consentement{--bd-fond:#1a1716;--bd-texte:#f4ece4;--bd-bordure:#3d3531;--bd-rayon:14px;
+  position:fixed;inset-inline:.75rem;inset-block-end:.75rem;z-index:60;max-width:64rem;margin-inline:auto;
+  background:var(--bd-fond);color:var(--bd-texte);border:1px solid var(--bd-bordure);border-radius:var(--bd-rayon);
+  box-shadow:0 12px 40px rgba(0,0,0,.5);font:400 .9rem/1.5 Inter,system-ui,sans-serif}
+.bd-consentement[hidden]{display:none}
+.bd-consentement__interieur{display:flex;gap:1rem 1.5rem;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:1rem 1.25rem}
+.bd-consentement__texte{margin:0;flex:1 1 22rem}
+.bd-consentement__texte a{color:#ff8a3d;text-underline-offset:3px}
+.bd-consentement__actions{display:flex;gap:.6rem;flex:none}
+/* Refuser et Accepter : même taille, même poids, même niveau (CNIL) */
+.bd-consentement__bouton{min-height:44px;min-width:7.5rem;padding:.6rem 1.2rem;border-radius:999px;border:1px solid #ff6a13;background:transparent;color:#f4ece4;font:700 .95rem Inter,system-ui,sans-serif;cursor:pointer;transition:background .2s}
+.bd-consentement__bouton:hover{background:rgba(255,106,19,.18)}
+.bd-consentement__bouton:focus-visible{outline:3px solid #ff8a3d;outline-offset:3px}
+.bd-cookies{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:.2em;min-height:24px}
+.bd-cookies:focus-visible{outline:2px solid #ff8a3d;outline-offset:3px}
+@media (max-width:560px){.bd-consentement__actions{width:100%}.bd-consentement__bouton{flex:1}}

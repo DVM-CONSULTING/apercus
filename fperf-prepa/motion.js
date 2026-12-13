@@ -29,7 +29,7 @@ document.querySelectorAll('[data-annee]').forEach(function (e) { e.textContent =
   }
 
   // 2. Apparitions au défilement, en cascade
-  var cibles = document.querySelectorAll('.eyebrow, .h2, .intro, .lead, .offre, .profil, .atout, .carte, .stat, .video, .canal, form, .citation-geante, .pilier, .etapes li, .mots li, .cta-bande, .chiffres div, .ctas, .apropos-photo');
+  var cibles = document.querySelectorAll('.eyebrow, .h2, .intro, .lead, .offre, .profil, .atout, .carte, .stat, .video, .canal, form, .citation-geante, .pilier, .etapes li, .mots li, .cta-bande, .chiffres div, .ctas, .apropos-photo, .multi-photo, .multi-liste li');
   cibles.forEach(function (el) {
     el.classList.add('rv');
     var p = el.parentElement, rang = Array.prototype.indexOf.call(p.children, el);

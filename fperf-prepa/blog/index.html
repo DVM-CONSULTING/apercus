@@ -21,7 +21,107 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d0b0a">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Blog", "name": "Le blog FPERF", "url": "https://fperf-prepa.fr/blog/", "inLanguage": "fr-FR", "author": {"@type": "Person", "@id": "https://fperf-prepa.fr/#chetouane-fahim", "name": "Chetouane Fahim", "jobTitle": "Coach sportif diplômé d'État, préparateur physique", "url": "https://fperf-prepa.fr/", "sameAs": ["https://www.instagram.com/chetouane.fahim"]}, "publisher": {"@type": "Organization", "@id": "https://fperf-prepa.fr/#fperf", "name": "FPERF", "logo": {"@type": "ImageObject", "url": "https://fperf-prepa.fr/favicon.svg"}}, "blogPost": [{"@type": "BlogPosting", "headline": "Prise de masse : la méthode pour prendre du muscle, pas du gras", "url": "https://fperf-prepa.fr/blog/prise-de-masse/"}, {"@type": "BlogPosting", "headline": "Sèche musculaire : perdre du gras sans perdre de muscle", "url": "https://fperf-prepa.fr/blog/seche/"}, {"@type": "BlogPosting", "headline": "Se préparer pour l’été : le plan réaliste sur 12 semaines", "url": "https://fperf-prepa.fr/blog/preparation-ete/"}, {"@type": "BlogPosting", "headline": "Perdre du poids durablement : la méthode sans régime ni miracle", "url": "https://fperf-prepa.fr/blog/perte-de-poids/"}, {"@type": "BlogPosting", "headline": "Préparation physique boxe : les étapes d’un camp pour arriver prêt le jour J", "url": "https://fperf-prepa.fr/blog/preparation-physique-boxe/"}, {"@type": "BlogPosting", "headline": "Reprendre le sport : ton plan des 8 premières semaines, sans blessure ni abandon", "url": "https://fperf-prepa.fr/blog/reprendre-le-sport/"}, {"@type": "BlogPosting", "headline": "Exercices TMS bureau : 8 mouvements simples pour soulager nuque, dos et poignets", "url": "https://fperf-prepa.fr/blog/tms-bureau-exercices/"}, {"@type": "BlogPosting", "headline": "Hydratation sport : combien boire avant, pendant et après l’effort", "url": "https://fperf-prepa.fr/blog/hydratation-sport/"}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://fperf-prepa.fr/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://fperf-prepa.fr/blog/"}]}]}</script>
-<link rel="stylesheet" href="../style.css?v=1797081318">
+<link rel="stylesheet" href="../style.css?v=1797152618">
+<!-- bd-kit -->
+<meta name="google-site-verification" content="adYK-QHoVnACvOCc9FYsxnxtJIdL0hMvpOzD2nMS_xk" />
+<!-- Kit de mesure Belle Devanture v2 : rien n'est envoyé à Google avant l'accord du visiteur -->
+<script>
+(function () {
+  var ID = 'G-76D84CYS9W';
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { dataLayer.push(arguments); };
+  // consentement refusé par défaut, sauf si le site le gère déjà (Complianz, Site Kit…) : on ne le redéfinit jamais
+  var managed = [].some.call(window.dataLayer, function (a) { return a && a[0] === 'consent' && a[1] === 'default'; });
+  if (!managed) gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+  var on = false, queue = [], errors = 0;
+  // rien ne part avant l'accord : les signaux attendent (20 au plus) et partent à l'accord, sinon jamais
+  function send(name, params) { if (on) gtag('event', name, params || {}); else if (queue.length < 20) queue.push([name, params || {}]); }
+  // jamais de donnée personnelle : e-mails et longs numéros masqués, 100 caractères au plus
+  function clean(v) { return String(v || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[e-mail]').replace(/\d{6,}/g, '[n]').slice(0, 100); }
+  // à appeler par le bandeau de consentement quand le visiteur accepte la mesure d'audience (à chaque page tant que son accord vaut)
+  window.bdAnalyticsConsent = function () {
+    if (on) return;
+    on = true;
+    gtag('consent', 'update', { analytics_storage: 'granted' });
+    // la balise Google du site est déjà là (Site Kit, Tag Manager…) : on ne la charge pas une seconde fois ; une balise
+    // d'un autre usage seulement (Google Ads…) ne mesure pas l'audience : on y ajoute alors la mesure du site
+    var tags = [].map.call(document.querySelectorAll('script[src*="googletagmanager.com/gtag/js"], script[src*="googletagmanager.com/gtm.js"]'), function (t) { return (/[?&]id=([^&]+)/.exec(t.src) || [])[1] || ''; });
+    var configured = [].some.call(window.dataLayer, function (a) { return a && a[0] === 'config' && a[1] === ID; });
+    // cookie de mesure limité à 390 jours (CNIL : 13 mois au plus ; Google : 2 ans par défaut)
+    if (!tags.length) {
+      gtag('js', new Date());
+      gtag('config', ID, { cookie_expires: 33696000 });
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
+      document.head.appendChild(s);
+    } else if (!configured && tags.every(function (t) { return t && t !== ID && !/^GTM?-/.test(t); })) {
+      gtag('config', ID, { cookie_expires: 33696000 });
+    }
+    var first = true;
+    try { first = !sessionStorage.getItem('bd_kit'); sessionStorage.setItem('bd_kit', '1'); } catch (e) {}
+    if (first) gtag('event', 'bd_kit', { kit_version: '2' });
+    queue.splice(0).forEach(function (q) { gtag('event', q[0], q[1]); });
+  };
+  // à appeler par le bandeau quand le visiteur retire son accord : plus rien ne part ensuite, consentement Google refusé
+  window.bdAnalyticsRevoke = function () {
+    on = false;
+    queue.length = 0;
+    gtag('consent', 'update', { analytics_storage: 'denied' });
+  };
+  // formulaires : à appeler par le site après un envoi réellement réussi, ou quand l'envoi échoue
+  window.bdFormSent = function (name) { send('bd_form_sent', { form_name: clean(name || 'formulaire').slice(0, 40) }); };
+  window.bdFormFailed = function (name) { send('bd_form_failed', { form_name: clean(name || 'formulaire').slice(0, 40) }); };
+  // page introuvable : automatique sur WordPress (classe error404) ou avec <body data-bd-404>, sinon appeler bdNotFound()
+  window.bdNotFound = function () { send('bd_404'); };
+  document.addEventListener('DOMContentLoaded', function () {
+    var b = document.body;
+    if (b && (b.classList.contains('error404') || b.hasAttribute('data-bd-404'))) window.bdNotFound();
+    // WPForms sans AJAX : la page se recharge et affiche sa confirmation
+    if (document.querySelector('.wpforms-confirmation-container-full, .wpforms-confirmation-container')) window.bdFormSent('contact');
+  });
+  // appuis sur un numéro de téléphone ou une adresse e-mail (un clic n'est pas un contact confirmé)
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="tel:"], a[href^="mailto:"]') : null;
+    if (a) send(a.getAttribute('href').indexOf('tel:') === 0 ? 'bd_phone_click' : 'bd_email_click');
+  }, true);
+  // bugs vus par les visiteurs : erreurs JavaScript et fichiers qui ne se chargent pas (5 au plus par page)
+  window.addEventListener('error', function (e) {
+    if (errors >= 5) return;
+    var t = e.target;
+    if (t && t !== window && (t.src || t.href)) { errors++; send('bd_resource_error', { error_message: clean(String(t.src || t.href).split('?')[0]) }); return; }
+    errors++;
+    send('bd_js_error', { error_message: clean(e.message) });
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    if (errors >= 5) return;
+    errors++;
+    send('bd_js_error', { error_message: clean(e.reason && e.reason.message ? e.reason.message : e.reason) });
+  });
+  // bandeaux courants : Complianz (WordPress) — accord déjà donné ou donné pendant la visite
+  document.addEventListener('cmplz_fire_categories', function (e) {
+    var c = e.detail && e.detail.categories;
+    if (c && c.indexOf('statistics') >= 0) window.bdAnalyticsConsent();
+  });
+  // formulaires des extensions WordPress courantes et rendez-vous Calendly : comptés sans rien ajouter
+  document.addEventListener('wpcf7mailsent', function () { window.bdFormSent('contact'); });
+  document.addEventListener('wpcf7mailfailed', function () { window.bdFormFailed('contact'); });
+  window.addEventListener('message', function (e) {
+    if (e.origin === 'https://calendly.com' && e.data && e.data.event === 'calendly.event_scheduled') window.bdFormSent('rendez-vous');
+  });
+  document.addEventListener('DOMContentLoaded', function () {
+    var $ = window.jQuery;
+    if (!$) return;
+    $(document).on('submit_success', function () { window.bdFormSent('contact'); }); // Elementor
+    $(document).on('wpformsAjaxSubmitSuccess', function () { window.bdFormSent('contact'); }); // WPForms
+    $(document).on('fluentform_submission_success', function () { window.bdFormSent('contact'); }); // Fluent Forms
+  });
+})();
+</script>
+<!-- Le bandeau de consentement appelle bdAnalyticsConsent() quand le visiteur accepte la mesure d'audience
+     (Complianz : automatique), et bdAnalyticsRevoke() s'il retire son accord. -->
+<link rel="stylesheet" href="../consentement.css">
+<!-- /bd-kit -->
 </head>
 <body>
 <a class="evitement" href="#contenu">Aller au contenu</a>
@@ -143,12 +243,24 @@
   <div class="wrap pied-bas">
     <p class="bd-signature">© <span data-annee>2026</span> Fperf — Digital experience by <a href="https://belledevanture.fr" target="_blank" rel="noopener">Belle Devanture</a></p>
     <p>SIRET 942 926 874 00010</p>
-    <nav aria-label="Liens légaux"><a href="../mentions-legales/">Mentions légales</a><a href="../politique-confidentialite/">Politique de confidentialité</a><a href="../politique-confidentialite/#cookies">Cookies : aucun traceur</a></nav>
+    <nav aria-label="Liens légaux"><a href="../mentions-legales/">Mentions légales</a><a href="../politique-confidentialite/">Politique de confidentialité</a><button type="button" class="bd-cookies" data-bd-cookies>Gérer mes cookies</button></nav>
   </div>
 </footer>
 
 <nav aria-label="Contact rapide" class="barre-mobile"><a class="btn btn-o flottant" href="https://wa.me/33683329262"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg>Mon bilan offert</a><a class="flottant-ig" hidden href="https://www.instagram.com/chetouane.fahim" target="_blank" rel="noopener" aria-label="Instagram"><svg class="ico" aria-hidden="true"><use href="#i-ig"/></svg></a></nav>
-<script src="../motion.js?v=1797090878" defer></script>
+<script src="../motion.js?v=1797152618" defer></script>
 <script src="../footer-gl.js?v=1797080029" defer></script>
+<!-- bd-bandeau -->
+<div class="bd-consentement" role="region" aria-label="Vos choix sur les cookies" data-bd-consentement data-barre-appel=".barre-mobile" hidden>
+  <div class="bd-consentement__interieur">
+    <p class="bd-consentement__texte">Nous mesurons la fréquentation de ce site et les erreurs rencontrées avec Google Analytics, uniquement si vous l’acceptez. Vous pouvez changer d’avis à tout moment avec le lien « Gérer mes cookies » en bas de page. <a href="../politique-confidentialite/#cookies">En savoir plus</a></p>
+    <div class="bd-consentement__actions">
+      <button type="button" class="bd-consentement__bouton" data-choix="refuse">Refuser</button>
+      <button type="button" class="bd-consentement__bouton" data-choix="accepte">Accepter</button>
+    </div>
+  </div>
+</div>
+<script src="../consentement.js" defer></script>
+<!-- /bd-bandeau -->
 </body>
 </html>
