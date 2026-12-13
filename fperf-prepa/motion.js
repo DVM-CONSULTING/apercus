@@ -299,6 +299,7 @@ document.querySelectorAll('[data-annee]').forEach(function (e) { e.textContent =
     panneau.classList.remove('change'); void panneau.offsetWidth; panneau.classList.add('change');
     var cible = imgs.filter(function (im) { return im.dataset.pour === k; })[0] || imgs[0];
     imgs.forEach(function (im) { im.classList.toggle('actif', im === cible); });
+    var leg = sec.querySelector('.multi-legende span'); if (leg) { leg.textContent = o.textContent.replace(' ?', ''); leg.parentElement.classList.remove('change'); void leg.offsetWidth; leg.parentElement.classList.add('change'); }
     if (focus) o.focus();
     // sur téléphone, l'onglet choisi reste visible dans la rangée
     var rangee = o.parentElement; if (rangee.scrollWidth > rangee.clientWidth) rangee.scrollTo({ left: o.offsetLeft - 16, behavior: reduit ? 'auto' : 'smooth' });

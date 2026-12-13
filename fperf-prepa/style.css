@@ -1159,3 +1159,6 @@ header .btn,.ig-top{flex-shrink:0}
   .terrain-grille .terrain-c{display:block;break-inside:avoid;margin:0 0 12px;grid-column:auto;grid-row:auto}
   .terrain-grille .terrain-c img{height:auto;display:block;aspect-ratio:auto}
 }
+.multi-legende{position:absolute;left:0;right:0;bottom:14%;z-index:1;margin:0;text-align:center;font:800 clamp(2.6rem,5vw,4.2rem)/1 var(--display);text-transform:uppercase;color:var(--creme);letter-spacing:.02em;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.multi-legende.change span{display:inline-block;animation:multi-legende .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes multi-legende{from{opacity:0;transform:translateY(18px);letter-spacing:.2em}to{opacity:1;transform:none;letter-spacing:.02em}}
