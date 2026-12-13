@@ -271,3 +271,57 @@ document.querySelectorAll('[data-annee]').forEach(function (e) { e.textContent =
     });
   });
 })();
+
+/* Section multisport : choix du sport (onglets accessibles), défilement automatique tant qu'on n'a pas choisi */
+(function () {
+  var sec = document.getElementById('multisport'); if (!sec) return;
+  var D = {
+    combat: ['Tenir les rounds, frapper fort jusqu’au bout.', ['Explosivité', 'Cardio des rounds', 'Gainage et encaissement']],
+    tennis: ['Être en place à chaque frappe.', ['Appuis et déplacements latéraux', 'Explosivité', 'Épaules et poignets protégés']],
+    football: ['Répéter les sprints jusqu’à la dernière minute.', ['Sprints répétés', 'Changements de direction', 'Ischios et genoux protégés']],
+    course: ['Courir plus vite, plus longtemps, sans casse.', ['Puissance des jambes', 'Économie de course', 'Tendons et mollets protégés']],
+    rugby: ['Gagner les contacts, et les répéter.', ['Force et puissance', 'Efforts répétés', 'Haut du corps renforcé']],
+    ski: ['Des cuisses solides, des genoux stables.', ['Force des cuisses', 'Gainage', 'Équilibre et stabilité']],
+    fitness: ['Se sentir fort, au quotidien.', ['Force', 'Cardio', 'Mobilité']],
+    autre: ['Ton sport n’est pas dans la liste ? On en parle au bilan.', ['Analyse de ta discipline', 'Objectifs et calendrier', 'Programme sur mesure']]
+  };
+  var onglets = [].slice.call(sec.querySelectorAll('[role="tab"]'));
+  var panneau = sec.querySelector('.multi-panneau'), acc = panneau.querySelector('.multi-accroche'), liste = panneau.querySelector('.multi-qualites');
+  var imgs = [].slice.call(sec.querySelectorAll('.multi-photo img'));
+  var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches, html = document.documentElement;
+  var choisiParVisiteur = false, minuterie = 0, visible = false;
+  function montre(o, focus) {
+    var k = o.dataset.sport, d = D[k]; if (!d) return;
+    onglets.forEach(function (x) { var on = x === o; x.setAttribute('aria-selected', on ? 'true' : 'false'); x.tabIndex = on ? 0 : -1; });
+    panneau.setAttribute('aria-labelledby', o.id);
+    acc.textContent = d[0];
+    liste.innerHTML = d[1].map(function (q) { return '<li>' + q + '</li>'; }).join('');
+    panneau.classList.remove('change'); void panneau.offsetWidth; panneau.classList.add('change');
+    var cible = imgs.filter(function (im) { return im.dataset.pour === k; })[0] || imgs[0];
+    imgs.forEach(function (im) { im.classList.toggle('actif', im === cible); });
+    if (focus) o.focus();
+    // sur téléphone, l'onglet choisi reste visible dans la rangée
+    var rangee = o.parentElement; if (rangee.scrollWidth > rangee.clientWidth) rangee.scrollTo({ left: o.offsetLeft - 16, behavior: reduit ? 'auto' : 'smooth' });
+  }
+  onglets.forEach(function (o, i) {
+    o.addEventListener('click', function () { choisiParVisiteur = true; montre(o); });
+    o.addEventListener('keydown', function (e) {
+      var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? onglets.length - 1 : null;
+      if (j === null) return; e.preventDefault(); choisiParVisiteur = true; montre(onglets[(j + onglets.length) % onglets.length], true);
+    });
+  });
+  // tant que le visiteur n'a pas choisi, les sports défilent seuls : on voit tout de suite qu'il n'y a pas que le combat
+  function suivant() {
+    if (choisiParVisiteur || !visible || html.classList.contains('anim-pause') || sec.contains(document.activeElement)) return;
+    var i = onglets.findIndex(function (x) { return x.getAttribute('aria-selected') === 'true'; });
+    montre(onglets[(i + 1) % onglets.length]);
+  }
+  if (!reduit && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (e) {
+      visible = e[0].isIntersecting;
+      clearInterval(minuterie); if (visible && !choisiParVisiteur) minuterie = setInterval(suivant, 3200);
+    }, { threshold: 0.35 }).observe(sec);
+  }
+  sec.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') clearInterval(minuterie); });
+  sec.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && visible && !choisiParVisiteur) { clearInterval(minuterie); minuterie = setInterval(suivant, 3200); } });
+})();

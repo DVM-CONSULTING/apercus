@@ -1090,30 +1090,72 @@ header .btn,.ig-top{flex-shrink:0}
 .piege{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
 .carte-h span{text-align:right}
 
-/* ===== Section « Combat, fitness… et tous les sports » ===== */
-.multi{padding:clamp(64px,9vw,120px) 0;position:relative;overflow:hidden}
-.multi:before{content:"";position:absolute;right:-12%;top:8%;width:46vw;height:46vw;border-radius:50%;background:radial-gradient(circle,rgba(255,106,19,.13),transparent 65%);pointer-events:none}
-.multi-grille{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(28px,5vw,84px);align-items:center;position:relative}
-.multi-photo{position:relative;margin:0;border-radius:22px;overflow:hidden;aspect-ratio:3/4;background:#0d0b0a;box-shadow:0 40px 90px -30px rgba(0,0,0,.8),0 0 0 1px var(--ligne)}
-.multi-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform:scale(1.06);transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}
-.multi-photo.vu img{transform:scale(1)}
-.multi-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,11,10,0) 55%,rgba(13,11,10,.85));pointer-events:none}
-.multi-photo figcaption{position:absolute;left:18px;bottom:16px;z-index:1;font:800 .95rem/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--creme);padding-left:34px}
-.multi-photo figcaption:before{content:"";position:absolute;left:0;top:50%;width:24px;height:2px;background:var(--orange)}
-.multi-liste{list-style:none;margin:28px 0 30px;padding:0;display:grid;gap:2px}
-.multi-liste li{font:800 clamp(2.3rem,5.6vw,4.4rem)/.98 var(--display);text-transform:uppercase;color:transparent;-webkit-text-stroke:1.5px rgba(244,236,228,.5);transition:color .35s,-webkit-text-stroke-color .35s,translate .35s cubic-bezier(.2,.8,.2,1);cursor:default}
-.multi-liste li:hover{color:var(--creme);-webkit-text-stroke-color:var(--creme);translate:14px 0}
-.multi-liste li:last-child{color:var(--orange);-webkit-text-stroke:0}
-.multi-liste li:last-child:hover{color:var(--orange-2)}
+/* ===== Section multisport « Ton sport. Ta prépa. » ===== */
+.multi{position:relative;overflow:hidden;padding:clamp(72px,10vw,140px) 0;background:radial-gradient(70% 60% at 85% 40%,rgba(255,106,19,.14),transparent 70%),var(--noir)}
+.multi-defile{position:absolute;left:0;right:0;top:clamp(18px,3vw,40px);overflow:hidden;pointer-events:none;user-select:none}
+.multi-defile div{display:flex;gap:.5em;width:max-content;white-space:nowrap;font:800 clamp(5rem,13vw,12rem)/1 var(--display);text-transform:uppercase;color:transparent;-webkit-text-stroke:1.5px rgba(244,236,228,.07);animation:defile 70s linear infinite}
+.multi-defile span:nth-child(3n+1){-webkit-text-stroke-color:rgba(255,106,19,.16)}
+.anim-pause .multi-defile div{animation-play-state:paused}
+.multi-grille{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"tete visuel" "choix visuel";column-gap:clamp(32px,6vw,96px);align-items:start}
+.multi-tete{grid-area:tete;align-self:end}
+.multi-visuel{grid-area:visuel;align-self:center}
+.multi-choix{grid-area:choix}
+.multi .h2{font-size:clamp(3.4rem,8vw,7.4rem);line-height:.86}
+.multi .h2 em{font-style:normal;color:var(--orange)}
+.multi .lead strong{color:var(--creme)}
+/* onglets des sports */
+.multi-onglets{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
+.multi-onglets button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--ligne);background:rgba(244,236,228,.03);color:var(--gris);font:800 1.05rem/1 var(--display);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .25s,color .25s,border-color .25s,transform .25s cubic-bezier(.2,.8,.2,1)}
+.multi-onglets button:hover{border-color:var(--orange);color:var(--creme);transform:translateY(-2px)}
+.multi-onglets button[aria-selected="true"]{background:var(--orange);border-color:var(--orange);color:#140800}
+.multi-onglets button:focus-visible{outline:3px solid var(--orange-2);outline-offset:3px}
+/* panneau du sport choisi */
+.multi-panneau{position:relative;margin-top:26px;padding:22px 24px 24px;border-radius:18px;background:linear-gradient(135deg,rgba(255,106,19,.10),rgba(244,236,228,.02) 60%);border:1px solid rgba(255,106,19,.28);min-height:190px}
+.multi-accroche{margin:0;font:800 clamp(1.6rem,2.6vw,2.2rem)/1.02 var(--display);text-transform:uppercase;color:var(--creme)}
+.multi-on{margin:16px 0 10px;font:600 .72rem var(--texte);letter-spacing:.16em;text-transform:uppercase;color:var(--orange-2)}
+.multi-qualites{list-style:none;counter-reset:q;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.multi-qualites li{counter-increment:q;position:relative;padding:12px 12px 12px 14px;border-radius:12px;background:rgba(13,11,10,.6);border:1px solid var(--ligne);font:600 .92rem/1.25 var(--texte);color:var(--creme)}
+.multi-qualites li:before{content:"0" counter(q);display:block;font:800 1.5rem/1 var(--display);color:var(--orange);margin-bottom:6px}
+.multi-panneau.change .multi-accroche,.multi-panneau.change .multi-qualites li{animation:multi-entre .55s cubic-bezier(.2,.8,.2,1) both}
+.multi-panneau.change .multi-qualites li:nth-child(2){animation-delay:.07s}.multi-panneau.change .multi-qualites li:nth-child(3){animation-delay:.14s}
+@keyframes multi-entre{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.multi-choix .ctas{margin-top:26px}
+/* visuel : photo découpée, cadre orange décalé, tampon tournant */
+.multi-cadre{position:relative;max-width:520px;margin-left:auto}
+.multi-cadre:before{content:"";position:absolute;inset:0;transform:translate(18px,18px);border:2px solid var(--orange);clip-path:polygon(10% 0,100% 0,100% 90%,90% 100%,0 100%,0 10%);opacity:.9}
+.multi-photo{position:relative;aspect-ratio:4/5.4;clip-path:polygon(10% 0,100% 0,100% 90%,90% 100%,0 100%,0 10%);background:#0d0b0a}
+.multi-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;opacity:0;transform:scale(1.08);transition:opacity .7s ease,transform 1.6s cubic-bezier(.2,.7,.2,1)}
+.multi-photo img.actif{opacity:1;transform:scale(1)}
+.multi-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(13,11,10,.55))}
+.multi-tampon{position:absolute;left:-46px;bottom:9%;width:clamp(104px,10vw,132px);height:auto;z-index:2;filter:drop-shadow(0 14px 24px rgba(0,0,0,.5))}
+.multi-tampon text{font:800 11.2px var(--display);letter-spacing:.14em;fill:#140800}
+.multi-tampon textPath{animation:none}
+.multi-tampon{animation:multi-tourne 22s linear infinite}
+.multi-tampon path:last-child{transform-origin:60px 60px}
+@keyframes multi-tourne{to{rotate:360deg}}
+.anim-pause .multi-tampon{animation-play-state:paused}
 @media (max-width:900px){
-  .multi-grille{grid-template-columns:1fr}
-  .multi-photo{aspect-ratio:4/5;max-height:72svh;width:100%}
-  .multi-liste li{font-size:clamp(2rem,11vw,3.2rem);-webkit-text-stroke-width:1.2px}
+  .multi-grille{grid-template-columns:1fr;grid-template-areas:"tete" "visuel" "choix"}
+  .multi-visuel{margin:34px 0 8px}
+  .multi-cadre{margin:0 auto;max-width:min(420px,86vw)}
+  .multi-tampon{left:-14px;width:96px}
+  .multi-onglets{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(var(--g) * -1);padding:4px var(--g) 8px;scrollbar-width:none}
+  .multi-onglets::-webkit-scrollbar{display:none}
+  .multi-onglets button{flex:none}
+  .multi-qualites{grid-template-columns:1fr}
+  .multi-qualites li{display:flex;align-items:center;gap:12px}
+  .multi-qualites li:before{margin:0}
   .multi .ctas .btn{flex:1 1 100%}
 }
-@media (prefers-reduced-motion:reduce){.multi-photo img{transform:none;transition:none}}
-/* Galerie « Et bien au-delà du ring » */
-.terrain-sous{font:800 clamp(1.6rem,3vw,2.4rem)/1 var(--display);text-transform:uppercase;margin:clamp(40px,6vw,72px) 0 18px}
-.terrain-plus{grid-template-columns:repeat(4,1fr);grid-auto-rows:auto}
-.terrain-plus .terrain-c{aspect-ratio:3/4}
-@media (max-width:900px){.terrain-plus{grid-template-columns:repeat(2,1fr);grid-auto-rows:auto}.terrain-plus .terrain-c{aspect-ratio:3/4}}
+@media (prefers-reduced-motion:reduce){.multi-defile div,.multi-tampon{animation:none}.multi-photo img{transition:opacity .2s}}
+/* Galerie : nouvelles photos (portrait) mêlées à la mosaïque */
+.terrain-grille{grid-auto-flow:dense}
+.gp{grid-column:span 3;grid-row:span 3}
+.multi-grille>*{min-width:0}
+@media (max-width:900px){.multi-defile div{font-size:clamp(4rem,22vw,6rem)}}
+/* Galerie en colonnes (vraie mosaïque, sans trous) sur ordinateur */
+@media (min-width:901px) and (hover:hover){
+  .terrain-grille{display:block;columns:4 220px;column-gap:12px}
+  .terrain-grille .terrain-c{display:block;break-inside:avoid;margin:0 0 12px;grid-column:auto;grid-row:auto}
+  .terrain-grille .terrain-c img{height:auto;display:block;aspect-ratio:auto}
+}
