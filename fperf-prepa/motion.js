@@ -297,8 +297,15 @@ document.querySelectorAll('[data-annee]').forEach(function (e) { e.textContent =
     acc.textContent = d[0];
     liste.innerHTML = d[1].map(function (q) { return '<li>' + q + '</li>'; }).join('');
     panneau.classList.remove('change'); void panneau.offsetWidth; panneau.classList.add('change');
-    var cible = imgs.filter(function (im) { return im.dataset.pour === k; })[0] || imgs[0];
-    imgs.forEach(function (im) { im.classList.toggle('actif', im === cible); });
+    var groupe = imgs.filter(function (im) { return im.dataset.pour === k; });
+    if (!groupe.length) groupe = [imgs[0]];
+    var n = 0;
+    function affiche() { imgs.forEach(function (im) { im.classList.toggle('actif', im === groupe[n]); }); }
+    affiche();
+    clearInterval(sec._diapo);
+    if (groupe.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      sec._diapo = setInterval(function () { n = (n + 1) % groupe.length; affiche(); }, 1500);
+    }
     var leg = sec.querySelector('.multi-legende span'); if (leg) { leg.textContent = o.textContent.replace(' ?', ''); leg.parentElement.classList.remove('change'); void leg.offsetWidth; leg.parentElement.classList.add('change'); }
     if (focus) o.focus();
     // sur téléphone, l'onglet choisi reste visible dans la rangée
