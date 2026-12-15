@@ -17,7 +17,11 @@
   } catch (e) {}
   // robots d'indexation et outils de mesure : pas d'animation (ils n'ont pas de carte graphique et ne verraient que le voile)
   var robot = !force && (/bot|crawl|spider|slurp|lighthouse|pagespeed|gtmetrix|headless/i.test(navigator.userAgent) || navigator.webdriver === true);
-  if (reduit || robot || !document.body) { fin(); return; }
+  // appareils lents : processeur ou mémoire modestes, économiseur de données, connexion 2G/3G → pas d'animation
+  var cn = navigator.connection || {};
+  var faible = (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) || (navigator.deviceMemory && navigator.deviceMemory < 4) ||
+    cn.saveData === true || /(^|-)(2g|3g)$/.test(cn.effectiveType || '');
+  if (reduit || robot || faible || !document.body) { fin(); return; }
   /* ---------- La housse : tissu 3D simulé (Verlet) et rendu en WebGL ---------- */
   function creeDrap() {
     var rien = { montre: function () {}, tire: function (fin) { if (fin) fin(); }, passe: function (fin) { if (fin) fin(); }, canvas: null };
@@ -217,6 +221,11 @@
     document.addEventListener('keydown', cle);
     document.body.insertBefore(saut, document.body.firstChild);
     d.montre();
+    // garde de fluidité : sous 24 images/seconde, on abrège et on montre le site
+    var t0 = performance.now(), n0 = 0, controles = [900, 2200];
+    (function compte() { if (fini) return; n0++; var t = performance.now() - t0;
+      if (controles.length && t > controles[0]) { controles.shift(); if (n0 / (t / 1000) < 24) { d.passe(termine); return; } }
+      requestAnimationFrame(compte); })();
     requestAnimationFrame(function () { requestAnimationFrame(fin); }); // la housse est dessinée : on retire le voile de départ
     setTimeout(function () { d.tire(termine); }, 1000);
   }
