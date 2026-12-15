@@ -45,7 +45,7 @@
   };
 
   /* ---------- Interface ---------- */
-  var EMBLEME = '<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M3 7H97L87 26H31.5L40.2 43H47.5L44 50.5 58.8 79 50 96Z"/><path fill="#ff6a13" d="M53.5 32.5H83.6L63.6 71 53.6 52H59.6L56.2 44.5H50.2Z"/></svg>';
+  var EMBLEME = '<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M3 8.70 97 8.70 72.16 51.94 56.66 51.94 56.66 69.67 50.07 57.96 50.07 39.95 66.69 39.95 76.15 23.47 26.36 23.47 57.13 78.10 49.53 91.33Z"/><path fill="#ff6a13" d="M33.61 28.74 72.61 28.74 66.47 39.43 49.55 39.43 49.55 57.04Z"/></svg>';
   var penes = '', tranches = '', touches = '', cases = '', k;
   for (k = 0; k < PENES; k++) penes += '<span class="cf-pene" data-allume="false" style="--a:' + (k * (360 / PENES) - 90) + 'deg;--i:' + k + '"><i></i></span>';
   for (k = 7; k >= 1; k--) tranches += '<span class="cf-tranche' + (k === 7 ? ' cf-dos' : '') + '" style="--k:' + k + '"></span>';
@@ -291,8 +291,8 @@
       var lMot = g.measureText('FPERF').width, lPt = g.measureText('.').width, tot = em + ecart + lMot + lPt;
       var x0 = (LX - tot) / 2, yc = LY * 0.47, base = yc + fs * 0.35;
       g.save(); g.translate(x0, yc - em / 2); g.scale(em / 100, em / 100);
-      g.fillStyle = '#f00'; g.fill(new Path2D('M3 7H97L87 26H31.5L40.2 43H47.5L44 50.5 58.8 79 50 96Z'));
-      g.fillStyle = '#0f0'; g.fill(new Path2D('M53.5 32.5H83.6L63.6 71 53.6 52H59.6L56.2 44.5H50.2Z')); g.restore();
+      g.fillStyle = '#f00'; g.fill(new Path2D('M3 8.70 97 8.70 72.16 51.94 56.66 51.94 56.66 69.67 50.07 57.96 50.07 39.95 66.69 39.95 76.15 23.47 26.36 23.47 57.13 78.10 49.53 91.33Z'));
+      g.fillStyle = '#0f0'; g.fill(new Path2D('M33.61 28.74 72.61 28.74 66.47 39.43 49.55 39.43 49.55 57.04Z')); g.restore();
       g.fillStyle = '#f00'; g.fillText('FPERF', x0 + em + ecart, base);
       g.fillStyle = '#0f0'; g.fillText('.', x0 + em + ecart + lMot, base);
       var pf = fs * 0.115; g.font = '600 ' + pf + 'px Inter, system-ui, sans-serif'; g.fillStyle = 'rgb(150,0,0)';
