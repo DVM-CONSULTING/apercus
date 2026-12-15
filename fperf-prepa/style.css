@@ -1279,7 +1279,18 @@ header .btn,.ig-top{flex-shrink:0}
 .objet3d canvas{opacity:0;transition:opacity .7s}
 .objet3d.o3-pret canvas{opacity:1}
 .objet3d.o3-pret .o3-poster{opacity:0}
-.objet3d--kb{width:clamp(210px,21vw,300px);right:max(2vw,calc((100vw - 1280px)/2 - 30px));top:clamp(0px,1vw,16px)}
+.objet3d--kb{width:clamp(200px,19vw,290px);left:0;top:0;transform:translate3d(var(--o3-x,0px),var(--o3-y,0px),0)}
+/* impact du poids lourd sur le cadre des cartes */
+.objet3d--kb .o3-aide,.objet3d--kb .o3-aide{top:-2%;bottom:auto;left:50%;right:auto;transform:translateX(-50%)}
+.objet3d--kb canvas,.objet3d--kb .o3-poster{transform-origin:50% 80%}
+.objet3d--kb.o3-impact canvas,.objet3d--kb.o3-impact .o3-poster{animation:o3-ecrase .55s cubic-bezier(.2,.8,.3,1)}
+@keyframes o3-ecrase{0%{transform:scale(1.04,.88)}35%{transform:scale(.97,1.05) translateY(-3%)}65%{transform:scale(1.01,.98)}100%{transform:none}}
+.objet3d--kb:after{content:"";position:absolute;left:8%;right:8%;top:76%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgba(244,236,228,.35),rgba(255,106,19,.18) 55%,transparent);opacity:0;transform:scaleX(.4);pointer-events:none}
+.objet3d--kb.o3-impact:after{animation:o3-poussiere .9s ease-out}
+@keyframes o3-poussiere{0%{opacity:.95;transform:scale(.45,.6)}100%{opacity:0;transform:scale(1.7,1.25) translateY(-30%)}}
+.objet3d--kb.o3-pose:before{inset:auto 18% 12% 18%;height:12%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent);filter:blur(6px)}
+.profils.o3-secousse{animation:o3-secousse .45s cubic-bezier(.3,.7,.4,1)}
+@keyframes o3-secousse{0%{transform:translateY(5px);box-shadow:0 -2px 0 0 var(--orange)}35%{transform:translateY(-2px)}65%{transform:translateY(1px)}100%{transform:none;box-shadow:0 0 0 0 transparent}}
 .objet3d--gant{width:clamp(240px,26vw,400px);left:39%;top:clamp(30px,6vw,110px)}
 .objet3d--gant .o3-aide{bottom:auto;top:0}
 .pourqui>.wrap,.combat>.wrap{position:relative;z-index:2;pointer-events:none}
@@ -1292,11 +1303,12 @@ header .btn,.ig-top{flex-shrink:0}
 .o3-aide-doigt{display:none}
 @media (hover:none){.o3-aide-souris{display:none}.o3-aide-doigt{display:inline}}
 @media (max-width:900px){
-  .objet3d--kb{width:min(46vw,210px);right:-6vw;top:8px}
+  .objet3d--kb{width:min(40vw,170px)}
+  .pourqui .intro{max-width:calc(100% - 34vw)}
   .objet3d--gant{width:min(50vw,230px);left:auto;right:-4vw;top:18px}
   .pourqui .h2{max-width:60vw}
   .o3-aide,.objet3d--gant .o3-aide{left:auto;right:8vw;top:auto;bottom:3%;transform:none;font-size:.58rem;padding:5px 9px}
   .objet3d--gant{top:44px}
   .combat .eyebrow{max-width:58vw}
 }
-@media (prefers-reduced-motion:reduce){.objet3d{transform:none}.o3-aide{display:none}}
+@media (prefers-reduced-motion:reduce){.objet3d:not(.objet3d--kb){transform:none}.o3-aide{display:none}}
