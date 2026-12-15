@@ -1,29 +1,21 @@
-/* Section « La méthode » : suit le défilement (étapes 1-2-3) et charge la scène 3D seulement
-   sur les appareils capables, à l'approche de la section. Sans 3D, l'image fixe et les étapes fonctionnent. */
+/* Objets 3D (kettlebell, gant) : suit le défilement pour les faire bouger dans la page, et ne charge la 3D
+   que sur les appareils capables, à l'approche du premier objet. Sans 3D : une image de l'objet, qui bouge aussi. */
 (function () {
-  var sec = document.getElementById('methode-3d'); if (!sec) return;
-  var etapes = [].slice.call(sec.querySelectorAll('.o3-etapes li'));
-  var barre = sec.querySelectorAll('.o3-avance i');
-  var etat = window.FPERF3D = { p: 0 };
+  var zones = [].slice.call(document.querySelectorAll('.objet3d')); if (!zones.length) return;
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduit) sec.classList.add('o3-fixe');
-  var courant = -1;
   function calcule() {
-    var r = sec.getBoundingClientRect(), total = r.height - window.innerHeight;
-    var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
-    etat.p = p;
-    var e = Math.min(2, Math.floor(p * 3));
-    if (e !== courant) {
-      courant = e; sec.dataset.etape = e;
-      etapes.forEach(function (li, i) { li.classList.toggle('actif', i === e); });
-    }
-    for (var i = 0; i < barre.length; i++) barre[i].style.transform = 'scaleX(' + Math.min(1, Math.max(0, p * 3 - i)) + ')';
+    var H = window.innerHeight;
+    zones.forEach(function (z) {
+      var sec = z.closest('section') || z, r = sec.getBoundingClientRect();
+      // p = 0 quand la section entre par le bas de l'écran, 1 quand elle sort par le haut
+      var p = Math.min(1, Math.max(0, (H - r.top) / (H + r.height)));
+      z._p = p;
+      if (!reduit) z.style.setProperty('--o3-y', ((p - 0.5) * (parseFloat(z.dataset.course) || 120)).toFixed(1) + 'px');
+    });
   }
   var demande = false;
-  window.addEventListener('scroll', function () { if (!demande) { demande = true; requestAnimationFrame(function () { demande = false; calcule(); }); } }, { passive: true });
-  var entete = document.querySelector('.top');
-  function haut() { if (entete) sec.style.setProperty('--haut', Math.max(0, Math.round(entete.getBoundingClientRect().bottom)) + 'px'); }
-  window.addEventListener('resize', function () { haut(); calcule(); }); haut(); calcule();
+  function plus() { if (!demande) { demande = true; requestAnimationFrame(function () { demande = false; calcule(); }); } }
+  window.addEventListener('scroll', plus, { passive: true }); window.addEventListener('resize', plus); calcule();
 
   // 3D : appareils capables uniquement (mêmes critères que le dévoilement), jamais pour les robots
   var cn = navigator.connection || {};
@@ -33,8 +25,8 @@
   try { capable = capable && !!document.createElement('canvas').getContext('webgl2'); } catch (e) { capable = false; }
   if (!capable) return;
   var io = new IntersectionObserver(function (es) {
-    if (!es[0].isIntersecting) return; io.disconnect();
-    var s = document.createElement('script'); s.type = 'module'; s.src = sec.dataset.scene; document.head.appendChild(s);
+    if (!es.some(function (e) { return e.isIntersecting; })) return; io.disconnect();
+    var s = document.createElement('script'); s.type = 'module'; s.src = zones[0].dataset.scene; document.head.appendChild(s);
   }, { rootMargin: '900px 0px' });
-  io.observe(sec);
+  zones.forEach(function (z) { io.observe(z); });
 })();
