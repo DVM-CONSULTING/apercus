@@ -1325,3 +1325,32 @@ header .btn,.ig-top{flex-shrink:0}
   .combat .eyebrow{max-width:58vw}
 }
 @media (prefers-reduced-motion:reduce){.objet3d:not(.objet3d--kb){transform:none}.o3-aide{display:none}}
+
+/* ===== En-tête : trois boutons phares, « On discute de ton projet ? », menu complet ===== */
+.nav-phare{gap:8px;margin-left:auto}
+.nav-phare .phare{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border:1px solid var(--ligne);border-radius:99px;font:600 .9rem var(--texte);color:var(--creme);white-space:nowrap;position:relative;overflow:hidden;transition:border-color .25s,color .25s,transform .25s}
+.nav-phare .phare:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 20%,rgba(255,106,19,.22) 50%,transparent 80%);transform:translateX(-120%);transition:transform .6s}
+.nav-phare .phare:hover{border-color:var(--orange);transform:translateY(-1px)}
+.nav-phare .phare:hover:before{transform:translateX(120%)}
+.nav-phare .phare-or{border-color:rgba(255,106,19,.55);background:linear-gradient(135deg,rgba(255,106,19,.18),rgba(255,106,19,.04))}
+.nav-phare .phare-or:after{content:"★";margin-left:7px;color:var(--orange);font-size:.8em}
+.nav-phare .phare[aria-current]{border-color:var(--orange);color:var(--orange)}
+.top .ig-top{display:none}
+.btn-projet{gap:8px;white-space:nowrap}
+.btn-projet .ico{width:17px;height:17px}
+/* le bouton Menu donne accès à tout le site, aussi sur ordinateur */
+.top .menu{display:block;flex-shrink:0;margin-left:8px}
+.menu-phare{color:var(--creme)}
+.menu-mobile nav a.menu-phare{color:var(--orange)}
+.menu-mobile nav a.menu-phare span{color:var(--creme)}
+@media (min-width:901px){
+  .menu-mobile{padding:130px max(var(--g),calc((100vw - 1100px)/2)) 40px}
+  .menu-mobile nav{grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:60px}
+  .menu-mobile nav a{font-size:clamp(1.8rem,3vw,2.6rem)}
+  .menu-bas{max-width:560px}
+}
+@media (max-width:1280px) and (min-width:901px){.nav-phare .phare{padding:0 12px;font-size:.82rem}.btn-projet{font-size:.82rem}.top .ig-top{display:none}}
+@media (max-width:1060px) and (min-width:901px){.nav-phare .phare-or:after{display:none}.btn-projet .ico{display:none}}
+@media (max-width:900px){.nav-phare{display:none}}
+#pack-performance{scroll-margin-top:120px}
+@media (prefers-reduced-motion:reduce){.nav-phare .phare,.nav-phare .phare:before{transition:none}}
