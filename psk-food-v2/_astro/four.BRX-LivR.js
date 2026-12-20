@@ -3833,6 +3833,7 @@ void main() {
     for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + 17.1; a *= 0.5; }
     return v;
   }
+  mat2 rot2(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 `,Uo=`
   varying vec2 vUv;
   void main() {
@@ -3841,106 +3842,109 @@ void main() {
   }
 `,Wo=`
   precision highp float;
-  uniform sampler2D uA;
-  uniform sampler2D uB;
-  uniform vec2 uTexelA;
-  uniform vec2 uTexelB;
-  uniform float uRotA;
-  uniform float uRotB;
-  uniform float uProg;
+  uniform float uAngle;
+  uniform float uFlou;
   uniform vec2 uLight;
-  uniform float uTime;
-  uniform float uSeed;
+  uniform vec3 uOmbres[3];
   varying vec2 vUv;
   ${Ho}
-  vec2 tourne(vec2 uv, float a) {
-    uv -= 0.5;
-    float c = cos(a), s = sin(a);
-    uv = mat2(c, -s, s, c) * uv;
-    return uv + 0.5;
-  }
-  float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
-  vec4 eclaire(sampler2D t, vec2 texel, float rot) {
-    vec2 uv = tourne(vUv, rot);
-    vec4 c = texture2D(t, uv);
-    float h = lum(c.rgb);
-    float hx = lum(texture2D(t, uv + vec2(texel.x * 1.5, 0.0)).rgb);
-    float hy = lum(texture2D(t, uv + vec2(0.0, texel.y * 1.5)).rgb);
-    vec3 n = normalize(vec3((h - hx) * 4.0, (h - hy) * 4.0, 1.0));
-    // la lumière est donnée dans l'écran : on la tourne dans le repère de la photo
-    float cr = cos(-rot), sr = sin(-rot);
-    vec2 lt = mat2(cr, -sr, sr, cr) * uLight;
-    vec3 L = normalize(vec3(lt * 0.9, 0.85));
-    float dif = max(dot(n, L), 0.0);
-    float spec = pow(max(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0), 22.0) * smoothstep(0.5, 0.92, h);
-    vec3 col = c.rgb * (0.80 + 0.32 * dif) + vec3(1.0, 0.9, 0.7) * spec * 0.22;
-    // bord du disque : légère ombre, et liseré de lumière du côté éclairé
-    vec2 p = vUv * 2.0 - 1.0;
-    float r = length(p);
-    col *= 1.0 - smoothstep(0.8, 1.0, r) * 0.22;
-    col += vec3(1.0, 0.78, 0.45) * smoothstep(0.86, 0.99, r) * max(dot(normalize(p + 1e-4), normalize(uLight + 1e-4)), 0.0) * 0.18;
-    // hors du disque : rien (la photo tournée irait chercher ses bords)
-    float disque = 1.0 - smoothstep(0.985, 1.0, r);
-    float alpha = c.a * disque;
-    return vec4(col * step(0.001, alpha), alpha);
+  vec3 bois(vec2 q) {
+    float veine = fbm(vec2(q.x * 1.3, q.y * 12.0));
+    float cernes = sin(q.y * 30.0 + fbm(q * 2.4) * 8.0) * 0.5 + 0.5;
+    vec3 fonce = vec3(0.13, 0.055, 0.03);
+    vec3 moyen = vec3(0.33, 0.14, 0.07);
+    vec3 clair = vec3(0.50, 0.25, 0.12);
+    vec3 c = mix(fonce, moyen, veine);
+    c = mix(c, clair, cernes * veine * 0.32);
+    return c * (0.88 + noise(q * 140.0) * 0.12);
   }
   void main() {
-    vec4 a = eclaire(uA, uTexelA, uRotA);
-    if (uProg <= 0.001) { gl_FragColor = a; return; }
-    vec4 b = eclaire(uB, uTexelB, uRotB);
-    if (uProg >= 0.999) { gl_FragColor = b; return; }
     vec2 p = vUv * 2.0 - 1.0;
-    float m = fbm(p * 2.6 + uSeed * 9.0) * 0.55 + length(p) * 0.62;
-    float seuil = uProg * 1.25 - 0.08;
-    float reste = smoothstep(seuil, seuil + 0.035, m);
-    vec4 c = mix(b, a, reste);
-    float bande = (1.0 - smoothstep(0.0, 0.075, abs(m - seuil))) * step(0.02, uProg) * (1.0 - step(0.98, uProg));
-    c.rgb += vec3(1.0, 0.66, 0.24) * bande * 1.35 + vec3(1.0, 0.92, 0.7) * pow(bande, 4.0) * 0.6;
-    c.a = max(c.a, max(a.a, b.a) * bande);
-    c.rgb *= step(0.001, c.a);
-    gl_FragColor = c;
+    float r = length(p);
+    float alpha = 1.0 - smoothstep(0.994, 1.0, r);
+    if (alpha <= 0.0) discard;
+    // le bois tourne avec le plateau ; flou de vitesse en tournant vite
+    vec3 col = bois(rot2(uAngle) * p);
+    if (uFlou > 0.002) {
+      col += bois(rot2(uAngle + uFlou) * p) + bois(rot2(uAngle - uFlou) * p);
+      col /= 3.0;
+    }
+    // rebord : un bord relevé, éclairé du côté de la lumière
+    float rebord = smoothstep(0.925, 0.95, r);
+    float creux = smoothstep(0.90, 0.925, r) * (1.0 - rebord);
+    vec2 dir = normalize(p + 1e-4);
+    vec3 n = normalize(vec3(dir * (rebord * 1.6 - creux * 0.8), 1.0));
+    vec3 L = normalize(vec3(uLight * 0.9, 0.85));
+    col *= 0.6 + 0.55 * max(dot(n, L), 0.0);
+    col *= 1.0 - creux * 0.35;
+    col += vec3(1.0, 0.72, 0.4) * smoothstep(0.95, 0.975, r) * max(dot(dir, normalize(uLight + 1e-4)), 0.0) * 0.18;
+    col *= 1.0 - smoothstep(0.975, 1.0, r) * 0.5;
+    // ombres des pizzas posées dessus
+    float ombre = 0.0;
+    for (int i = 0; i < 3; i++) {
+      vec3 o = uOmbres[i];
+      if (o.z <= 0.0) continue;
+      float d = length(p - o.xy + uLight * 0.018);
+      ombre = max(ombre, 1.0 - smoothstep(o.z * 0.9, o.z * 1.16, d));
+    }
+    col *= 1.0 - ombre * 0.5;
+    gl_FragColor = vec4(col, alpha);
   }
 `,Go=`
   precision highp float;
+  uniform sampler2D uTex;
+  uniform vec2 uTexel;
+  uniform float uTheta;   // orientation de la photo (radians)
+  uniform vec2 uCentre;   // centre du plateau, par rapport à la pizza (px)
+  uniform float uRayon;   // rayon de la pizza (px)
+  uniform float uQuad;    // côté du carré dessiné (px)
+  uniform float uFlou;    // angle de flou (radians)
   uniform vec2 uLight;
-  uniform float uRatio;
   varying vec2 vUv;
-  ${Ho}
+  float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+  mat2 rot2(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
+  vec4 echantillon(vec2 q) {
+    // q : position (px) par rapport au centre de la pizza
+    vec2 uv = rot2(-uTheta) * (q / (2.0 * uRayon)) + 0.5;
+    float disque = 1.0 - smoothstep(0.985, 1.0, length(q) / uRayon);
+    vec4 c = texture2D(uTex, uv);
+    c.a *= disque;
+    return c;
+  }
   void main() {
-    vec2 p = vUv * 2.0 - 1.0;
-    float r = length(p);
-    float alpha = 1.0 - smoothstep(0.985, 1.0, r);
-    if (alpha <= 0.0) discard;
-    // fil du bois : longues veines, cernes ondulés
-    float veine = fbm(vec2(p.x * 1.4, p.y * 14.0));
-    float cernes = sin(p.y * 26.0 + fbm(p * 2.2) * 7.0) * 0.5 + 0.5;
-    vec3 fonce = vec3(0.12, 0.062, 0.03);
-    vec3 moyen = vec3(0.32, 0.17, 0.075);
-    vec3 clair = vec3(0.52, 0.30, 0.14);
-    vec3 col = mix(fonce, moyen, veine);
-    col = mix(col, clair, cernes * veine * 0.35);
-    col *= 0.85 + noise(p * 120.0) * 0.15;
-    // biseau du bord, éclairé
-    float bord = smoothstep(0.84, 1.0, r);
-    vec3 n = normalize(vec3(p * bord * 2.4, 1.0));
+    vec2 q = (vUv - 0.5) * uQuad;
+    vec4 c;
+    if (uFlou > 0.002) {
+      c = vec4(0.0);
+      for (int k = 0; k < 7; k++) {
+        float a = uFlou * (float(k) / 6.0 - 0.5);
+        vec2 qk = rot2(a) * (q - uCentre) + uCentre;
+        vec4 s = echantillon(qk);
+        c += vec4(s.rgb * s.a, s.a);
+      }
+      c /= 7.0;
+      c.rgb /= max(c.a, 1e-4);
+    } else {
+      c = echantillon(q);
+    }
+    if (c.a <= 0.001) discard;
+    // relief depuis la photo (seulement l'échantillon central)
+    vec2 uv = rot2(-uTheta) * (q / (2.0 * uRayon)) + 0.5;
+    float h = lum(texture2D(uTex, uv).rgb);
+    float hx = lum(texture2D(uTex, uv + vec2(uTexel.x * 1.5, 0.0)).rgb);
+    float hy = lum(texture2D(uTex, uv + vec2(0.0, uTexel.y * 1.5)).rgb);
+    vec3 n = normalize(vec3((h - hx) * 4.0, (h - hy) * 4.0, 1.0));
+    n.xy = rot2(uTheta) * n.xy;
     vec3 L = normalize(vec3(uLight * 0.9, 0.85));
-    col *= 0.62 + 0.5 * max(dot(n, L), 0.0);
-    col += vec3(1.0, 0.75, 0.4) * smoothstep(0.93, 0.975, r) * max(dot(normalize(p + 1e-4), normalize(uLight + 1e-4)), 0.0) * 0.16;
-    col *= 1.0 - smoothstep(0.955, 1.0, r) * 0.45;
-    // ombre portée de la pizza sur la planche
-    float ombre = 1.0 - smoothstep(uRatio - 0.02, uRatio + 0.1, length(p - uLight * -0.035));
-    col *= 1.0 - ombre * 0.42;
-    gl_FragColor = vec4(col, alpha);
+    float dif = max(dot(n, L), 0.0);
+    float spec = pow(max(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0), 22.0) * smoothstep(0.5, 0.92, h);
+    vec3 col = c.rgb * (0.8 + 0.32 * dif) + vec3(1.0, 0.9, 0.7) * spec * 0.22 * (1.0 - min(uFlou * 6.0, 1.0));
+    float r = length(q) / uRayon;
+    col *= 1.0 - smoothstep(0.8, 1.0, r) * 0.2;
+    col += vec3(1.0, 0.78, 0.45) * smoothstep(0.86, 0.99, r) * max(dot(normalize(q + 1e-4), normalize(uLight + 1e-4)), 0.0) * 0.16;
+    gl_FragColor = vec4(col, c.a);
   }
 `,Ko=`
-  precision highp float;
-  varying vec2 vUv;
-  void main() {
-    vec2 p = vUv * 2.0 - 1.0;
-    float a = (1.0 - smoothstep(0.25, 1.0, length(p - vec2(0.035, -0.06)))) * 0.75;
-    gl_FragColor = vec4(0.0, 0.0, 0.0, a);
-  }
-`,qo=`
   attribute vec4 aGraine;
   uniform float uTime;
   uniform vec2 uTaille;
@@ -3953,7 +3957,7 @@ void main() {
     float vitesse = 22.0 + aGraine.z * 60.0;
     float h = uTaille.y * 1.15;
     float y = mod(aGraine.y * h + uTime * vitesse, h) - uTaille.y * 0.5 - uTaille.y * 0.08;
-    float x = uCentre.x + (aGraine.x - 0.5) * uRayon * 3.4;
+    float x = uCentre.x + (aGraine.x - 0.5) * uRayon * 3.6;
     x += sin(uTime * (0.6 + aGraine.w) + aGraine.w * 40.0) * (14.0 + aGraine.z * 18.0);
     float haut = (y + uTaille.y * 0.5) / uTaille.y;
     vAlpha = smoothstep(0.0, 0.12, haut) * (1.0 - smoothstep(0.55, 1.0, haut));
@@ -3962,14 +3966,22 @@ void main() {
     gl_PointSize = (1.2 + aGraine.z * 3.2) * uDpr;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(x, y, 0.0, 1.0);
   }
-`,Jo=`
+`,qo=`
   precision highp float;
   varying float vAlpha;
   varying float vChaud;
   void main() {
     float d = length(gl_PointCoord - 0.5);
-    float a = smoothstep(0.5, 0.0, d) * vAlpha;
+    float a = (1.0 - smoothstep(0.0, 0.5, d)) * vAlpha;
     vec3 col = mix(vec3(1.0, 0.82, 0.48), vec3(1.0, 0.55, 0.2), vChaud);
     gl_FragColor = vec4(col, a);
   }
-`,Yo=class{canvas;ancre;sources;mobile;renderer;scene=new ro;camera=new ir(-1,1,1,-1,-10,10);pizza;planche;ombre;etincelles;textures=[];actuel=0;rot=0;rotB=0;lumiere=new P(-.45,.55);cible=new P(-.45,.55);debut=performance.now();dernier=performance.now();enCours=!1;visible=!0;raf=0;transition=null;centre=new P;rayon=200;largeur=1;hauteur=1;observateur;constructor(e,t,n,r){this.canvas=e,this.ancre=t,this.sources=n,this.mobile=r,this.renderer=new no({canvas:e,alpha:!0,antialias:!0,premultipliedAlpha:!0,powerPreference:`high-performance`}),this.renderer.setClearColor(0,0),this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,r?1.5:2));let i=new qn(1,1);this.ombre=new gn(i,new Dn({vertexShader:Uo,fragmentShader:Ko,transparent:!0,depthWrite:!1})),this.planche=new gn(i,new Dn({vertexShader:Uo,fragmentShader:Go,transparent:!0,depthWrite:!1,uniforms:{uLight:{value:this.lumiere},uRatio:{value:.88}}}));let a=new be;this.pizza=new gn(i,new Dn({vertexShader:Uo,fragmentShader:Wo,transparent:!0,depthWrite:!1,uniforms:{uA:{value:a},uB:{value:a},uTexelA:{value:new P(1/1024,1/1024)},uTexelB:{value:new P(1/1024,1/1024)},uRotA:{value:0},uRotB:{value:0},uProg:{value:0},uLight:{value:this.lumiere},uTime:{value:0},uSeed:{value:Math.random()}}})),this.pizza.visible=!1;let o=r?70:170,s=new Float32Array(o*4);for(let e=0;e<o*4;e++)s[e]=Math.random();let c=new rn;c.setAttribute(`position`,new Yt(new Float32Array(o*3),3)),c.setAttribute(`aGraine`,new Yt(s,4)),this.etincelles=new lo(c,new Dn({vertexShader:qo,fragmentShader:Jo,transparent:!0,depthWrite:!1,blending:2,uniforms:{uTime:{value:0},uTaille:{value:new P(1,1)},uCentre:{value:new P},uRayon:{value:200},uDpr:{value:this.renderer.getPixelRatio()}}})),this.etincelles.frustumCulled=!1,this.scene.add(this.ombre,this.planche,this.pizza,this.etincelles),window.addEventListener(`resize`,this.redimensionner),window.addEventListener(`pointermove`,this.souris,{passive:!0}),document.addEventListener(`visibilitychange`,this.boucleSelonVisibilite),this.observateur=new IntersectionObserver(([e])=>{this.visible=e.isIntersecting,this.boucleSelonVisibilite()}),this.observateur.observe(e),this.redimensionner()}async charger(){let e=new Ao,t=t=>new Promise((n,r)=>e.load(t,e=>{e.colorSpace=``,e.minFilter=a,e.magFilter=i,e.anisotropy=4,n(e)},void 0,r));this.textures[0]=await t(this.sources[0]),this.appliquer(0,`A`),this.pizza.visible=!0,this.demarrer(),this.sources.slice(1).forEach((e,n)=>t(e).then(e=>this.textures[n+1]=e).catch(()=>{}))}appliquer(e,t){let n=this.textures[e];if(!n)return;let r=this.pizza.material.uniforms,i=n.image;r[`u${t}`].value=n,r[`uTexel${t}`].value.set(1/(i.width||1024),1/(i.height||1024))}aller(e,t=1){e===this.actuel||!this.textures[e]?this.actuel=e:(this.transition&&(this.appliquer(this.transition.vers,`A`),this.pizza.material.uniforms.uProg.value=0,this.rot=this.rotB),this.appliquer(e,`B`),this.rotB=this.rot-t*1.4,this.pizza.material.uniforms.uSeed.value=Math.random(),this.transition={de:this.actuel,vers:e,t0:performance.now(),duree:1300,sens:t},this.actuel=e,this.demarrer())}souris=e=>{let t=e.clientX/window.innerWidth*2-1,n=-(e.clientY/window.innerHeight*2-1);this.cible.set(t*.9,n*.9+.15)};redimensionner=()=>{let e=this.canvas.getBoundingClientRect();this.largeur=Math.max(1,e.width),this.hauteur=Math.max(1,e.height),this.renderer.setSize(this.largeur,this.hauteur,!1),this.camera.left=-this.largeur/2,this.camera.right=this.largeur/2,this.camera.top=this.hauteur/2,this.camera.bottom=-this.hauteur/2,this.camera.updateProjectionMatrix();let t=this.ancre.getBoundingClientRect();this.centre.set(t.left-e.left+t.width/2-this.largeur/2,-(t.top-e.top+t.height/2-this.hauteur/2)),this.rayon=Math.min(t.width,t.height)/2;let n=this.rayon*1.2;this.pizza.scale.set(this.rayon*2,this.rayon*2,1),this.planche.scale.set(n*2,n*2,1),this.ombre.scale.set(n*2.5,n*2.5,1),this.planche.material.uniforms.uRatio.value=this.rayon/n;let r=this.etincelles.material.uniforms;r.uTaille.value.set(this.largeur,this.hauteur),r.uCentre.value.copy(this.centre),r.uRayon.value=this.rayon,this.placer(),this.rendre()};placer(){let e=this.lumiere.x*this.rayon*.025,t=this.lumiere.y*this.rayon*.025;this.ombre.position.set(this.centre.x-e*1.5,this.centre.y-t*1.5,0),this.planche.position.set(this.centre.x,this.centre.y,0),this.pizza.position.set(this.centre.x+e,this.centre.y+t,0)}boucleSelonVisibilite=()=>{this.visible&&!document.hidden?this.demarrer():this.arreter()};demarrer(){this.enCours||!this.visible||document.hidden||(this.enCours=!0,this.dernier=performance.now(),this.raf=requestAnimationFrame(this.boucle))}arreter(){this.enCours=!1,cancelAnimationFrame(this.raf)}boucle=e=>{if(!this.enCours)return;let t=Math.min(.05,(e-this.dernier)/1e3);this.dernier=e;let n=(e-this.debut)/1e3;this.lumiere.lerp(this.cible,1-.02**t),this.mobile&&this.cible.set(Math.cos(n*.35)*.7,Math.sin(n*.35)*.5+.2),this.rot+=t*.09;let r=this.pizza.material.uniforms;if(this.transition){let n=Math.min(1,(e-this.transition.t0)/this.transition.duree),i=n<.5?4*n*n*n:1-(-2*n+2)**3/2;r.uProg.value=i,this.rotB+=t*.09,this.rot+=t*this.transition.sens*1.6*Math.sin(n*Math.PI);let a=1+Math.sin(n*Math.PI)*.035;this.pizza.scale.set(this.rayon*2*a,this.rayon*2*a,1),n>=1&&(this.appliquer(this.transition.vers,`A`),this.rot=this.rotB,r.uProg.value=0,this.transition=null)}r.uRotA.value=this.rot,r.uRotB.value=this.rotB,r.uTime.value=n,this.etincelles.material.uniforms.uTime.value=n,this.placer(),this.rendre(),this.raf=requestAnimationFrame(this.boucle)};rendre(){this.renderer.render(this.scene,this.camera)}detruire(){this.arreter(),this.observateur.disconnect(),window.removeEventListener(`resize`,this.redimensionner),window.removeEventListener(`pointermove`,this.souris),document.removeEventListener(`visibilitychange`,this.boucleSelonVisibilite),this.renderer.dispose()}recalculer(){this.redimensionner()}};function Xo(){try{let e=document.createElement(`canvas`),t=e.getContext(`webgl2`)||e.getContext(`webgl`);if(!t)return!1;let n=t.getExtension(`WEBGL_debug_renderer_info`),r=String(n?t.getParameter(n.UNMASKED_RENDERER_WEBGL):t.getParameter(t.RENDERER));if(t.getExtension(`WEBGL_lose_context`)?.loseContext(),new URLSearchParams(location.search).has(`webgl`))return!0;if(/swiftshader|llvmpipe|software|softpipe|basic render/i.test(r))return!1;let i=navigator.deviceMemory;return!(i!==void 0&&i<2)}catch{return!1}}export{Yo as Four,Xo as webglPossible};
+`,Jo=`
+  precision highp float;
+  varying vec2 vUv;
+  void main() {
+    vec2 p = vUv * 2.0 - 1.0;
+    float a = (1.0 - smoothstep(0.62, 1.0, length(p - vec2(0.02, -0.04)))) * 0.8;
+    gl_FragColor = vec4(0.0, 0.0, 0.0, a);
+  }
+`,Yo=-2*Math.PI/3,Xo=105*Math.PI/180,Zo=90*Math.PI/180,Qo=class{canvas;ancre;sources;mobile;zoneSaisie;renderer;scene=new ro;camera=new ir(-1,1,1,-1,-10,10);plateau;ombre;pizzas=[];etincelles;orientations=[];lumiere=new P(-.45,.55);cible=new P(-.45,.55);debut=performance.now();dernier=performance.now();enCours=!1;visible=!0;raf=0;observateur;focus=new P;centrePlateau=new P;r=200;rPlateau=500;dist=270;largeur=1;hauteur=1;phi=0;vitesse=0;phiCible=0;cran=0;saisi=!1;dernierAngle=0;dernierT=0;onCale=null;constructor(e,t,n,r,i){this.canvas=e,this.ancre=t,this.sources=n,this.mobile=r,this.zoneSaisie=i,this.renderer=new no({canvas:e,alpha:!0,antialias:!0,premultipliedAlpha:!0,powerPreference:`high-performance`}),this.renderer.setClearColor(0,0),this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,r?1.5:2));let a=new qn(1,1);this.ombre=new gn(a,new Dn({vertexShader:Uo,fragmentShader:Jo,transparent:!0,depthWrite:!1})),this.plateau=new gn(a,new Dn({vertexShader:Uo,fragmentShader:Wo,transparent:!0,depthWrite:!1,uniforms:{uAngle:{value:0},uFlou:{value:0},uLight:{value:this.lumiere},uOmbres:{value:[new G,new G,new G]}}})),this.scene.add(this.ombre,this.plateau);let o=new be;n.forEach((e,t)=>{let n=new gn(a,new Dn({vertexShader:Uo,fragmentShader:Go,transparent:!0,depthWrite:!1,uniforms:{uTex:{value:o},uTexel:{value:new P(1/1024,1/1024)},uTheta:{value:0},uCentre:{value:new P},uRayon:{value:100},uQuad:{value:300},uFlou:{value:0},uLight:{value:this.lumiere}}}));n.visible=!1,this.orientations[t]=Math.random()*Math.PI*2,this.pizzas.push(n),this.scene.add(n)});let s=r?70:170,c=new Float32Array(s*4);for(let e=0;e<s*4;e++)c[e]=Math.random();let l=new rn;l.setAttribute(`position`,new Yt(new Float32Array(s*3),3)),l.setAttribute(`aGraine`,new Yt(c,4)),this.etincelles=new lo(l,new Dn({vertexShader:Ko,fragmentShader:qo,transparent:!0,depthWrite:!1,blending:2,uniforms:{uTime:{value:0},uTaille:{value:new P(1,1)},uCentre:{value:new P},uRayon:{value:200},uDpr:{value:this.renderer.getPixelRatio()}}})),this.etincelles.frustumCulled=!1,this.scene.add(this.etincelles),window.addEventListener(`resize`,this.redimensionner),window.addEventListener(`pointermove`,this.souris,{passive:!0}),document.addEventListener(`visibilitychange`,this.boucleSelonVisibilite),r||(i.addEventListener(`pointerdown`,this.saisir),window.addEventListener(`pointermove`,this.tirer),window.addEventListener(`pointerup`,this.lacher)),this.observateur=new IntersectionObserver(([e])=>{this.visible=e.isIntersecting,this.boucleSelonVisibilite()}),this.observateur.observe(e),this.redimensionner()}async charger(){let e=new Ao,t=(t,n)=>new Promise((r,o)=>e.load(t,e=>{e.colorSpace=``,e.minFilter=a,e.magFilter=i,e.anisotropy=4;let t=this.pizzas[n].material.uniforms;t.uTex.value=e;let o=e.image;t.uTexel.value.set(1/(o.width||1024),1/(o.height||1024)),this.pizzas[n].visible=!0,this.rendre(),r()},void 0,o));await t(this.sources[0],0),this.demarrer(),this.sources.slice(1).forEach((e,n)=>t(e,n+1).catch(()=>{}))}get nombre(){return this.pizzas.length}indice(e){return(e%this.nombre+this.nombre)%this.nombre}aller(e,t=1){if(this.indice(this.cran)===e)return;let n=t>=0?1:-1;for(;this.indice(this.cran+n)!==e&&Math.abs(n)<this.nombre;)n+=t>=0?1:-1;this.cran+=n,this.phiCible=this.cran*Yo,this.demarrer()}angleSouris(e){let t=this.canvas.getBoundingClientRect(),n=e.clientX-t.left-this.largeur/2,r=-(e.clientY-t.top-this.hauteur/2);return Math.atan2(r-this.centrePlateau.y,n-this.centrePlateau.x)}saisir=e=>{if(e.target.closest(`a, button, input, label`))return;let t=this.canvas.getBoundingClientRect(),n=e.clientX-t.left-this.largeur/2,r=-(e.clientY-t.top-this.hauteur/2);Math.hypot(n-this.centrePlateau.x,r-this.centrePlateau.y)>this.rPlateau||(this.saisi=!0,this.dernierAngle=this.angleSouris(e),this.dernierT=performance.now(),this.vitesse=0,document.documentElement.classList.add(`plateau-saisi`),this.demarrer())};tirer=e=>{if(!this.saisi)return;let t=this.angleSouris(e),n=t-this.dernierAngle;n>Math.PI&&(n-=2*Math.PI),n<-Math.PI&&(n+=2*Math.PI);let r=performance.now(),i=Math.max(1,r-this.dernierT)/1e3;this.phi-=n,this.vitesse=-n/i,this.dernierAngle=t,this.dernierT=r};lacher=()=>{if(!this.saisi)return;this.saisi=!1,document.documentElement.classList.remove(`plateau-saisi`);let e=this.phi+this.vitesse*.18,t=this.indice(this.cran);this.cran=Math.round(e/Yo),this.phiCible=this.cran*Yo;let n=this.indice(this.cran);n!==t&&this.onCale?.(n)};souris=e=>{if(this.mobile)return;let t=e.clientX/window.innerWidth*2-1,n=-(e.clientY/window.innerHeight*2-1);this.cible.set(t*.9,n*.9+.15)};get angleVitrine(){return this.mobile?Zo:Xo}redimensionner=()=>{if(this.mobile){let e=this.canvas.parentElement.getBoundingClientRect(),t=this.ancre.getBoundingClientRect();this.canvas.style.height=`${Math.round(t.bottom-e.top+t.height*.32)}px`}let e=this.canvas.getBoundingClientRect();this.largeur=Math.max(1,e.width),this.hauteur=Math.max(1,e.height),this.renderer.setSize(this.largeur,this.hauteur,!1),this.camera.left=-this.largeur/2,this.camera.right=this.largeur/2,this.camera.top=this.hauteur/2,this.camera.bottom=-this.hauteur/2,this.camera.updateProjectionMatrix();let t=this.ancre.getBoundingClientRect();this.focus.set(t.left-e.left+t.width/2-this.largeur/2,-(t.top-e.top+t.height/2-this.hauteur/2)),this.r=Math.min(t.width,t.height)/2,this.dist=this.r*1.4,this.rPlateau=this.dist+this.r*1.2,this.centrePlateau.set(this.focus.x-this.dist*Math.cos(this.angleVitrine),this.focus.y-this.dist*Math.sin(this.angleVitrine)),this.plateau.scale.set(this.rPlateau*2,this.rPlateau*2,1),this.plateau.position.set(this.centrePlateau.x,this.centrePlateau.y,0),this.ombre.scale.set(this.rPlateau*2.3,this.rPlateau*2.3,1),this.ombre.position.set(this.centrePlateau.x,this.centrePlateau.y,0);let n=this.r*2*1.5;this.pizzas.forEach(e=>{e.scale.set(n,n,1),e.material.uniforms.uQuad.value=n,e.material.uniforms.uRayon.value=this.r});let r=this.etincelles.material.uniforms;r.uTaille.value.set(this.largeur,this.hauteur),r.uCentre.value.copy(this.focus),r.uRayon.value=this.r,this.placer(),this.rendre()};placer(){let e=this.plateau.material.uniforms.uOmbres.value,t=Math.min(.28,Math.abs(this.vitesse)*.025);this.plateau.material.uniforms.uAngle.value=this.phi,this.plateau.material.uniforms.uFlou.value=t,this.pizzas.forEach((n,r)=>{let i=this.angleVitrine+r*Yo-this.phi,a=this.centrePlateau.x+this.dist*Math.cos(i),o=this.centrePlateau.y+this.dist*Math.sin(i);n.position.set(a,o,0);let s=n.material.uniforms;s.uTheta.value=this.orientations[r]+(i-this.angleVitrine),s.uCentre.value.set(this.centrePlateau.x-a,this.centrePlateau.y-o),s.uFlou.value=t,r<3&&e[r].set((a-this.centrePlateau.x)/this.rPlateau,(o-this.centrePlateau.y)/this.rPlateau,n.visible?this.r/this.rPlateau:0)})}boucleSelonVisibilite=()=>{this.visible&&!document.hidden?this.demarrer():this.arreter()};demarrer(){this.enCours||!this.visible||document.hidden||(this.enCours=!0,this.dernier=performance.now(),this.raf=requestAnimationFrame(this.boucle))}arreter(){this.enCours=!1,cancelAnimationFrame(this.raf)}boucle=e=>{if(!this.enCours)return;let t=Math.min(.05,(e-this.dernier)/1e3);this.dernier=e;let n=(e-this.debut)/1e3;if(this.mobile&&this.cible.set(Math.cos(n*.35)*.7,Math.sin(n*.35)*.5+.2),this.lumiere.lerp(this.cible,1-.02**t),!this.saisi){let e=Math.sin(n*.45)*.012,r=-46*(this.phi-(this.phiCible+e))-9.5*this.vitesse;this.vitesse+=r*t,this.phi+=this.vitesse*t}this.etincelles.material.uniforms.uTime.value=n,this.placer(),this.rendre(),this.raf=requestAnimationFrame(this.boucle)};rendre(){this.renderer.render(this.scene,this.camera)}detruire(){this.arreter(),this.observateur.disconnect(),window.removeEventListener(`resize`,this.redimensionner),window.removeEventListener(`pointermove`,this.souris),window.removeEventListener(`pointermove`,this.tirer),window.removeEventListener(`pointerup`,this.lacher),this.zoneSaisie.removeEventListener(`pointerdown`,this.saisir),document.removeEventListener(`visibilitychange`,this.boucleSelonVisibilite),this.renderer.dispose()}entree(){this.phi=this.phiCible+1.5,this.vitesse=0,this.demarrer()}recalculer(){this.redimensionner()}};function $o(){try{let e=document.createElement(`canvas`),t=e.getContext(`webgl2`)||e.getContext(`webgl`);if(!t)return!1;let n=t.getExtension(`WEBGL_debug_renderer_info`),r=String(n?t.getParameter(n.UNMASKED_RENDERER_WEBGL):t.getParameter(t.RENDERER));if(t.getExtension(`WEBGL_lose_context`)?.loseContext(),new URLSearchParams(location.search).has(`webgl`))return!0;if(/swiftshader|llvmpipe|software|softpipe|basic render/i.test(r))return!1;let i=navigator.deviceMemory;return!(i!==void 0&&i<2)}catch{return!1}}export{Qo as Four,$o as webglPossible};
