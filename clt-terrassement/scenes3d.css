@@ -1,0 +1,50 @@
+/* Scènes « Livraison » et « Terrassement » en images de synthèse 3D (dist/livraison.js, dist/terrassement.js). */
+
+/* --- Livraison : le décor glisse, les engins sont peints au-dessus ; une brume de matin porte le titre --- */
+.journey-arrival,.journey-arrival .journey-sticky{background:#dfe3dc}
+.livraison-vue{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.livraison-decor{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:40% 60%}
+.livraison-vue.active .livraison-decor{inset:auto;left:0;top:0;width:2890px;height:1496px;object-fit:fill;transform-origin:0 0;will-change:transform}
+.livraison-engins{position:absolute;inset:0;z-index:2;width:100%;height:100%}
+.livraison-vue::after{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(#e6eae3 0,#e6eae3 11%,#e6eae3d9 24%,#e6eae373 38%,#e6eae300 54%),linear-gradient(0deg,#14100f8c 0,#14100f00 30%)}
+.journey-arrival .journey-top,.journey-arrival .journey-copy{position:relative;z-index:3}
+.journey-arrival .journey-copy>p{color:#2f2a2a}
+.journey-arrival .motion-toggle{border-color:#0b040555;color:#0b0405;background:#ffffff66}
+.journey-arrival .scene-services-desk{z-index:4}
+.journey-arrival .journey-progress{z-index:5}
+
+/* --- Terrassement : même composition que la scène VRD, le texte à gauche, la maquette à droite --- */
+.terrassement-laser path{fill:none;stroke:#8fbaff;stroke-width:3;stroke-linejoin:round;stroke-dasharray:1;filter:drop-shadow(0 0 7px #3f86ff)}
+.terrassement-laser .terrassement-rayon{stroke-width:1.4;stroke-dasharray:none;stroke-opacity:.6;filter:none}
+.terrassement-maison path{fill:none;stroke:#cfe0ff;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;filter:drop-shadow(0 0 6px #3f86ff)}
+.earthworks-section .networks-label{opacity:0}
+.earthworks-section .networks-label:last-child,
+.earthworks-section[data-terrassement-reperes="niveau"] .terrassement-l-niveau,
+.earthworks-section[data-terrassement-reperes="terre"] :is(.terrassement-l-niveau,.terrassement-l-terre),
+.earthworks-section[data-terrassement-reperes="fouille"] .terrassement-l-terre,
+.earthworks-section[data-terrassement-reperes="fond"] :is(.terrassement-l-terre,.terrassement-l-fond),
+.earthworks-section[data-terrassement-reperes="maison"] .terrassement-l-maison{opacity:1}
+.earthworks-section .networks-label text{stroke:#150e0f}
+@media(min-width:721px){
+  .earthworks-sticky{min-height:min(760px,100svh)}
+  .earthworks-copy{display:block;margin-top:44px;width:min(30%,400px)}
+  .earthworks-title{font-size:clamp(46px,5.2vw,92px);line-height:.92;letter-spacing:-.055em}
+  .earthworks-description{max-width:340px;margin-top:24px;padding:0;min-height:96px}
+}
+@media(max-width:1050px) and (min-width:721px){.earthworks-section .networks-label.terrassement-l-terre{opacity:0!important}.earthworks-copy{width:34%}.earthworks-title{font-size:5.6vw}.earthworks-section .networks-visuel{width:68%}}
+@media(min-width:721px) and (max-width:1050px) and (orientation:portrait){
+  .earthworks-copy{width:auto}.earthworks-title{font-size:clamp(34px,10vw,58px)}.earthworks-description{max-width:none;min-height:0}
+  .earthworks-section .networks-visuel{left:0;right:0;width:100%;top:auto;bottom:84px;height:calc(100% - 330px)}
+}
+@media(max-width:720px){
+  .earthworks-section .networks-visuel{left:0;right:0;width:100%;top:50px;bottom:-22px;height:calc(100% - 28px)}
+  .earthworks-section .networks-visuel>*,.earthworks-section .networks-poster img{object-position:center top}
+  .journey-arrival .journey-more{color:#fff;border:0;background:#0b0405;padding:0 14px;text-decoration:none;bottom:max(calc(23% - 96px),calc(74px + env(safe-area-inset-bottom,0px)))}
+}
+@media(max-width:480px){
+  .earthworks-section .networks-visuel>*,.earthworks-section .networks-poster img{height:auto;bottom:auto;aspect-ratio:1080/1030}
+}
+@media(min-width:481px) and (max-width:720px){
+  .earthworks-section .networks-visuel>*{width:auto;height:100%;aspect-ratio:1080/1030;left:50%;right:auto;transform:translateX(-50%)}
+  .earthworks-section :is(.terrassement-sol,.terrassement-engin,.networks-poster){-webkit-mask-image:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000);mask-image:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000)}
+}

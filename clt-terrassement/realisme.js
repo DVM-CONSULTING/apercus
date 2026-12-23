@@ -1,7 +1,7 @@
 /*
- * ESSAI « réalisme » des deux scènes de camions de l'accueil (« En route » et « Livraison »).
- * Activé seulement par la construction d'essai : `python3 tools/accueil.py --realisme` pose <body class="realisme">
- * et app.js charge alors ce fichier avant route.js et avant la scène de livraison. Sans cette classe, rien ne change.
+ * Physique du camion de « En route » : app.js charge ce fichier avant route.js, à l'approche de la scène.
+ * Les fonctions « Livraison » (sampleArrival, mountArrival) datent d'un essai de décembre 2026, clos : cette scène est
+ * maintenant une maquette 3D (livraison.js) et la page ne les appelle plus.
  *
  * Principe : la physique est « cuite » une fois au chargement, en fonction de la PROGRESSION de la scène (0..1),
  * jamais du temps. Remonter la page rejoue donc exactement les mêmes images à l'envers (masse, freinage, rebond de
