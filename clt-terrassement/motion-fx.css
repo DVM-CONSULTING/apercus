@@ -54,8 +54,7 @@ body.motion-reduced [data-reveal]{opacity:1;transform:none}
 /* « En route avec CLT » : route vue du ciel à droite, présentation à gauche */
 .route{position:relative;height:440svh;min-height:2600px;background:#e8e7e4;color:var(--ink);border-top:1px solid #d4d0cb}
 .route-sticky{position:sticky;top:0;height:100svh;min-height:620px;overflow:hidden}
-.route-world{position:absolute;inset:0;width:100%;height:100%;max-width:none}
-.route-copy{position:relative;z-index:2;height:100%;width:min(46%,600px);padding:34px 0 0 var(--gutter);display:flex;flex-direction:column;background:linear-gradient(90deg,#e8e7e4 72%,#e8e7e400)}
+.route-copy{position:relative;z-index:2;height:100%;width:44%;padding:34px 34px 0 var(--gutter);display:flex;flex-direction:column;background:#e8e7e4;box-shadow:0 0 50px #0b040573}
 .route-title{font-size:clamp(44px,5.6vw,96px);line-height:.92;letter-spacing:-.055em;margin-top:42px}
 .route-steps{list-style:none;margin:auto 0 0;padding:0 0 70px;position:relative;min-height:260px}
 .route-steps li{position:absolute;left:0;right:8%;bottom:70px;will-change:opacity,transform}
@@ -63,29 +62,48 @@ body.motion-reduced [data-reveal]{opacity:1;transform:none}
 .route-steps h3{font-size:clamp(24px,2.5vw,38px);font-weight:700;letter-spacing:-.045em;line-height:1.05;margin:0 0 14px}
 .route-steps p{font-size:14px;line-height:1.65;color:#5b5252;max-width:420px}
 .route-steps .text-link{margin-top:18px;font-size:12px}
-.route-marker-text{font:700 22px var(--mono,'Space Mono',monospace);fill:var(--accent-clair)}
-.route-cab-text{font:800 13px var(--font,Archivo,sans-serif);fill:#18191a;letter-spacing:-.02em}
+/* La route vue de drone (route.js) : images calculées en 3D, déplacées par la carte graphique. 25 px du plan = 1 m. */
+.route-world{display:none}
+.route-vue{position:absolute;inset:0;overflow:hidden;background:#6f7b4a;contain:strict}
+.route-plan{position:absolute;left:0;top:0;width:1600px;height:4300px;transform-origin:0 0;will-change:transform}
+.route-plan img,.route-camion img,.route-lane img{position:absolute;display:block;max-width:none}
+.route-camion{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.rc-ombre,.rc-corps{will-change:opacity}
+.route-voiture{will-change:transform}
+.route-borne{position:absolute;margin:-17px 0 0 -44px;width:44px;height:34px;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:17px;font-weight:700}
+.route-fumee{position:absolute;left:-20px;top:-20px;width:40px;height:40px;border-radius:50%;opacity:0;background:radial-gradient(closest-side,#4b4845cc,#5d595766 45%,#5d595700)}
+.route-nuages{position:absolute;inset:-40% -30% -140%;pointer-events:none;background:radial-gradient(38% 30% at 30% 34%,#0a142e5c,#0a142e00 72%),radial-gradient(30% 22% at 74% 62%,#0a142e52,#0a142e00 74%),radial-gradient(34% 26% at 40% 92%,#0a142e4d,#0a142e00 72%)}
+/* Gyrophares : deux éclats alternés, lumière posée sur la cabine et la route. Feux stop : opacité pilotée par le freinage. */
+.rc-gyro,.rc-stop{position:absolute;border-radius:50%;opacity:0;pointer-events:none}
+.rc-gyro{background:radial-gradient(closest-side,#fff3d0 0,#ffb02e 14%,#ff8a00a6 30%,#ff7a0038 60%,#ff7a0000)}
+.rc-stop{background:radial-gradient(closest-side,#ffd9cf 0,#ff3a20 22%,#ff1a0a80 48%,#ff1a0a00)}
+.route-active .rc-gyro{animation:gyro 1.15s linear infinite}
+.route-active .rc-gyro-b{animation-delay:-.575s}
+@keyframes gyro{0%,46%,100%{opacity:0}5%{opacity:.95}12%{opacity:.25}17%{opacity:1}34%{opacity:0}}
+body.motion-reduced .rc-gyro{animation:none;opacity:.35}
+@media(prefers-reduced-motion:reduce){.route-active .rc-gyro{animation:none;opacity:.35}}
 .route .section-label .acc{color:var(--accent-fonce)}
 .route-progress{position:absolute;left:0;right:0;bottom:0;height:3px;background:#d4d0cb;z-index:3}
 .route-progress>span{display:block;height:100%;background:var(--accent-clair);transform:scaleX(0);transform-origin:left}
-.route-lane{display:none}
+@media(min-width:721px){.route-lane{display:none}}
 /* Téléphone : comme une page qui défile, la route en bande étroite à droite et le camion qui y reste */
 @media(max-width:720px){
   .route{height:auto;min-height:0}
   .route-sticky{position:relative;height:auto;min-height:0;overflow:visible}
-  .route-world{display:none}
-  .route-copy{width:auto;height:auto;padding:30px calc(var(--gutter) + 92px) 90px var(--gutter);background:none;z-index:auto}
-  .route-title{font-size:clamp(34px,10vw,50px);margin-top:28px}
+  .route-vue{display:none}
+  .route-copy{width:auto;height:auto;padding:30px 138px 70px var(--gutter);background:none;box-shadow:none;z-index:auto}
+  .route-title{font-size:clamp(29px,9.1vw,50px);margin-top:24px}
   .route-steps{margin:46px 0 0;padding:0;min-height:0;display:grid;gap:0}
   .route-steps li{position:relative;right:auto;bottom:auto;min-height:58svh;padding:26px 0 40px;border-top:1px solid #cfcbc5}
-  .route-steps li::after{content:'';position:absolute;top:30px;right:-62px;width:14px;height:14px;border-radius:50%;background:var(--accent-clair);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent-clair) 15%,transparent);z-index:1}
   .route-steps h3{font-size:24px}
   .route-steps p{font-size:14px}
-  .route-lane{display:block;position:absolute;top:0;bottom:0;right:var(--gutter);width:76px;z-index:auto;
-    background:linear-gradient(90deg,#c9c6c0 0 5px,#2b2a2d 5px 9px,#f2efe6 9px 11px,#2b2a2d 11px 65px,#f2efe6 65px 67px,#2b2a2d 67px 71px,#c9c6c0 71px)}
-  .route-lane::before{content:'';position:absolute;top:0;bottom:0;left:37px;width:2px;background:repeating-linear-gradient(180deg,#f2efe6 0 18px,transparent 18px 34px);opacity:.85}
-  .route-lane-truck{position:sticky;z-index:2;top:calc(50svh - 140px);width:58px;margin:120px auto 160px;height:290px}
-  .route-lane-truck svg{display:block;width:100%;height:100%}
+  /* Bande de route : 124 px = 4,77 m (26 px par mètre). Le sol et les arbres se répètent tous les 48 m (1 248 px). */
+  .route-lane{position:absolute;top:0;bottom:0;right:0;width:124px;z-index:1;box-shadow:-10px 0 30px -14px #0b040580}
+  .rl-sol,.rl-arbres{position:absolute;inset:0;background-size:124px 1248px;background-repeat:repeat-y;pointer-events:none}
+  .rl-sol{background-image:url(assets/route/bande-sol.webp)}
+  .rl-arbres{z-index:3;background-image:url(assets/route/bande-arbres.webp)}
+  .route-lane-truck{position:sticky;z-index:2;top:calc(46svh - 203px);width:0;height:406px}
+  .rl-suivi{position:absolute;left:68px;top:203px;width:0;height:0;will-change:transform}
   .route-progress{display:none}
 }
 /* Animations réduites : la page s'écoule normalement, les quatre étapes sont toutes lisibles */
@@ -390,8 +408,8 @@ body.motion-reduced .form-wizard .form-step:not([hidden]){animation:none}
 /* En route : chaque étape porte un vrai contenu (plus de grands vides sur téléphone) */
 .route-steps p+p{margin-top:10px}
 .route-steps p a{color:inherit;text-decoration:underline;text-underline-offset:.2em}
-.route-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px!important}
-.route-tags span{padding:5px 8px;border:1px solid #cfcbc5;font-size:9px;letter-spacing:.06em;color:#5b5252}
+.route-tags{display:flex!important;flex-wrap:wrap;gap:6px;margin-top:14px!important}
+.route-tags span{white-space:nowrap;padding:5px 8px;border:1px solid #cfcbc5;font-size:9px;letter-spacing:.06em;color:#5b5252}
 @media(min-width:721px){.route-steps{min-height:330px}}
 @media(max-width:720px){.route-steps li{min-height:0;padding:20px 0 24px}}
 /* La dernière carte : contacter CLT, grosse flèche qui descend vers le formulaire */
@@ -444,6 +462,6 @@ body.motion-reduced .scene-service-contact .scene-service-more .icon-arrow{anima
 /* Téléphone : le camion sort du haut de la route (comme d'un tunnel, sans tunnel dessiné) et quitte la route
    entièrement en bas. La route masque ce qui dépasse (clip-path, pas overflow, pour garder le collant à l'écran). */
 @media(max-width:720px){
-  .route-lane{clip-path:inset(0)}
-  .route-lane-truck{margin:-290px auto -290px}
+  .route-lane{clip-path:inset(0);contain:paint}
+  .route-lane-truck{margin:-406px 0 -406px}
 }

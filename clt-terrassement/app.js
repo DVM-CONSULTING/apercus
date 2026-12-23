@@ -260,10 +260,11 @@ $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target !== d)
 
 /* ---- Ce qui se prépare à l'approche, dans l'ordre de la page ---- */
 const signaler = error => { console.warn(error && error.message ? error.message : error); };
-// Essai « réalisme » : chargé avec les deux scènes de camions, seulement si la page a été construite avec --realisme.
+// realisme.js : physique du camion vu de haut (toujours chargée avec la route) ; ses effets sur la scène « Livraison » restent
+// un essai, posé seulement si la page a été construite avec --realisme.
 const rx = document.body.classList.contains('realisme') ? ['realisme.js'] : [];
 aApproche([
-  ['#en-route', () => chargerTous(['motion.js', ...rx, 'route.js']).catch(signaler)],
+  ['#en-route', () => chargerTous(['motion.js', 'realisme.js', 'route.js']).catch(signaler)],
   ['#livraison', () => chargerTous(['motion.js', 'wheels.js', ...rx]).then(() => addTransport('livraison')).catch(signaler)],
   ['#terrassement', () => chargerTous(['motion.js', 'earthworks.js']).then(() => addIllustrated({ id: 'terrassement', global: 'CLTEarthworks', controls: '[data-earth-step]', positions: [.15, .42, .82], still: [.15, .42, .94], reducedClass: 'earthworks-static' })).catch(signaler)],
   ['#reseaux', () => chargerTous(['motion.js', 'networks.js']).then(() => addIllustrated({ id: 'reseaux', global: 'CLTNetworks', controls: '[data-network-step]', positions: [.36, .62, .99], still: [.42, .72, 1] })).catch(signaler)],

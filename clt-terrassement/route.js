@@ -2,14 +2,18 @@
  * « En route avec CLT » : entre le départ et la livraison, la route vue du ciel.
  * Le porte-engins (pelle chargée) sort de derrière le titre, prend le virage, descend la route à droite au
  * rythme du défilement, puis sort entièrement par le bas ; les quatre étapes s'affichent une à une à gauche.
- * Calculs purs (sample) testés ; le dessin est construit au chargement (décoratif, aria-hidden).
+ * Calculs purs (sample) testés ; les images sont posées au chargement (décoratives, aria-hidden).
+ *
+ * Images (assets/route/, 23 décembre 2026) : camion, pelle et paysage modélisés et calculés en 3D par tools/route-3d/
+ * (Blender, textures et arbres Poly Haven, licence CC0). Aucune photo truquée : ce sont des illustrations, déclarées comme telles.
+ * Échelle : 25 unités du dessin = 1 mètre. Le camion roule dans SA voie (axe = le tracé), la chaussée est décalée vers sa gauche.
  */
 (function (root) {
   'use strict';
   const clamp = n => Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0;
   const ease = n => { const t = clamp(n); return t * t * t * (10 + t * (-15 + 6 * t)); };
   const mix = (a, b, t) => a + (b - a) * t;
-  const ROAD_X = 1200, ROAD_W = 150, WORLD_W = 1600, WORLD_H = 4300;
+  const ROAD_X = 1200, ROAD_W = 150, WORLD_W = 1600, WORLD_H = 4300, VIEW_W = 1400;
   /* Tracé : arrivée par la gauche (sous le bloc de titre), virage, puis longue descente verticale
      qui dépasse le bas du monde visible : le camion sort de derrière le titre et quitte la route par le bas. */
   const OUT = 400;
@@ -29,9 +33,9 @@
     return { pts, lengths, length: lengths[lengths.length - 1], d };
   }
   const path = buildPath();
-  // Camion long de 338 unités (−166 à +172 autour de son centre). Départ : l'avant à x = 340, encore sous le bloc
-  // de titre (opaque jusqu'à x ≈ 360 à 530 selon l'écran). Arrivée : l'arrière 34 unités sous le bas du monde.
-  const START = 168 + 600, END = path.length - (OUT - 200);
+  // Camion long de 390 unités (15,6 m, −195 à +195 autour de son centre). Départ : l'avant à x = 715, juste caché sous le
+  // panneau de texte (opaque jusqu'à x ≈ 816). Arrivée : l'arrière sous le bas du monde.
+  const START = 520 + 600, END = path.length - (OUT - 200);
   function pointAt(distance) {
     const L = Math.max(0, Math.min(path.length, distance));
     let i = path.lengths.findIndex(v => v >= L);
@@ -47,15 +51,15 @@
     const compact = width <= 720;
     const distance = mix(START, END, p);
     const truck = pointAt(distance);
-    const viewW = compact ? 860 : WORLD_W;
-    const viewX = compact ? ROAD_X - viewW * .78 : 0;
+    const viewW = compact ? 860 : VIEW_W;
+    const viewX = compact ? ROAD_X - viewW * .78 : WORLD_W - VIEW_W;
     const viewH = viewW * (height > 0 && width > 0 ? height / width : .625);
     const cameraY = Math.max(0, Math.min(WORLD_H - viewH, truck.y - viewH * .52));
     const active = Math.min(steps - 1, Math.floor(p * steps));
     const opacities = Array.from({ length: steps }, (_, i) => {
       const a = i / steps, b = (i + 1) / steps;
-      const fadeIn = i === 0 ? 1 : ease((p - a + .04) / .08);
-      const fadeOut = i === steps - 1 ? 1 : 1 - ease((p - b + .04) / .08);
+      const fadeIn = i === 0 ? 1 : ease((p - a - .002) / .028);
+      const fadeOut = i === steps - 1 ? 1 : 1 - ease((p - b + .030) / .028); // l'un s'efface avant que l'autre arrive
       return clamp(Math.min(fadeIn, fadeOut));
     });
     return { progress: p, distance, truck, viewBox: [viewX, cameraY, viewW, viewH], active, opacities };
@@ -63,96 +67,89 @@
   /* Repères le long de la route, à l'endroit où le camion passe pour chaque étape. */
   const markers = Array.from({ length: steps }, (_, i) => {
     // Repère sur le bord de la route, du côté du texte, quelle que soit la direction du tracé.
-    const at = pointAt(mix(START, END, (i + .5) / steps)), r = at.angle * Math.PI / 180, d = ROAD_W / 2 + 30;
+    const at = pointAt(mix(START, END, (i + .5) / steps)), r = at.angle * Math.PI / 180, d = ROAD_W / 2 + 22;
     return { x: at.x - Math.sin(r) * d, y: at.y + Math.cos(r) * d, angle: at.angle };
   });
   const api = { sample, pointAt, path, markers, steps, ROAD_X, ROAD_W, WORLD_W, WORLD_H, START, END };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.CLTRoute = api;
 
-  /* --- Dessin -------------------------------------------------------------------------------- */
-  function truckMarkup(labelAngle = 0) {
-    // Porte-engins vu de dessus, cabine vers +x, centre du plateau à l'origine.
-    const wheels = [-118, -92, -66, 88, 118].map(x => `<rect x="${x - 9}" y="-33" width="18" height="9" rx="2" fill="#141213"/><rect x="${x - 9}" y="24" width="18" height="9" rx="2" fill="#141213"/>`).join('');
-    return `<g class="route-truck-shadow"><rect x="-150" y="-26" width="320" height="60" rx="10" fill="#000" opacity=".28" filter="url(#route-blur)"/></g>
-      ${wheels}
-      <rect x="-150" y="-27" width="236" height="54" rx="3" style="fill:var(--accent)"/>
-      ${[-130, -100, -70, -40, -10, 20, 50].map(x => `<path d="M${x} -27V27" style="stroke:var(--accent-fonce)" stroke-width="2"/>`).join('')}
-      <rect x="-166" y="-24" width="18" height="20" fill="#7d7b78"/><rect x="-166" y="4" width="18" height="20" fill="#7d7b78"/>
-      <rect x="80" y="-10" width="18" height="20" fill="#2a2627"/>
-      <g class="route-machine">
-        <rect x="-112" y="-25" width="104" height="13" rx="6" fill="#242122"/><rect x="-112" y="12" width="104" height="13" rx="6" fill="#242122"/>
-        ${Array.from({ length: 9 }, (_, i) => `<path d="M${-106 + i * 11} -25V-12M${-106 + i * 11} 12V25" stroke="#3b3738" stroke-width="2"/>`).join('')}
-        <rect x="-104" y="-17" width="80" height="34" rx="6" fill="#f2b705"/><rect x="-104" y="-17" width="22" height="34" rx="5" fill="#d99f00"/>
-        <rect x="-58" y="-15" width="26" height="15" rx="3" fill="#29323a"/><rect x="-55" y="-13" width="20" height="5" rx="1" fill="#5d6f7a"/>
-        <rect x="-30" y="-5" width="62" height="11" rx="4" fill="#f2b705"/><rect x="30" y="-9" width="20" height="18" rx="3" fill="#3a3536"/>
-      </g>
-      <rect x="98" y="-29" width="64" height="58" rx="9" fill="#f4f1ea"/><rect x="146" y="-27" width="14" height="54" rx="5" fill="#2b3238"/>
-      <rect x="104" y="-22" width="36" height="44" rx="5" fill="#e2ddd2"/><g class="route-cab-label" transform="rotate(${labelAngle} 122 0)"><text x="122" y="4.5" text-anchor="middle" class="route-cab-text">CLT</text></g>
-      <circle class="route-beacon-halo" cx="114" cy="-16" r="16" fill="#ffa31a" opacity=".6" filter="url(#route-blur)"/><circle class="route-beacon" cx="114" cy="-16" r="5" fill="#ffb21a"/>
-      <path d="M160 -24 L172 -27 M160 24 L172 27" stroke="#ffe8a8" stroke-width="3" stroke-linecap="round"/>`;
-  }
-  function sceneMarkup() {
-    const half = ROAD_W / 2;
-    const trees = [];
-    for (let y = 900; y < WORLD_H; y += 260) {
-      trees.push([ROAD_X - half - 70 - (y * 7 % 90), y], [ROAD_X + half + 60 + (y * 11 % 70), y + 120]);
-    }
-    const tree = ([x, y]) => `<g transform="translate(${x} ${y})"><circle r="30" fill="#00000014" cx="6" cy="8"/><circle r="28" fill="#c9c7c1"/><circle r="17" cx="-6" cy="-6" fill="#d8d6d0"/></g>`;
-    return `<defs><filter id="route-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="7"/></filter></defs>
-      <rect x="-400" y="0" width="${WORLD_W + 800}" height="${WORLD_H}" fill="#e8e7e4"/>
-      ${Array.from({ length: 16 }, (_, i) => `<path d="M-400 ${400 + i * 260}C200 ${330 + i * 260} 600 ${470 + i * 260} ${WORLD_W + 400} ${380 + i * 260}" fill="none" stroke="#d6d4cf" stroke-width="1.2"/>`).join('')}
-      ${trees.map(tree).join('')}
-      <path d="${path.d}" fill="none" stroke="#c9c6c0" stroke-width="${ROAD_W + 26}" stroke-linejoin="round"/>
-      <path d="${path.d}" fill="none" stroke="#2b2a2d" stroke-width="${ROAD_W}" stroke-linejoin="round"/>
-      <path d="${path.d}" fill="none" stroke="#f2efe6" stroke-width="${ROAD_W - 22}" stroke-linejoin="round" opacity=".9"/>
-      <path d="${path.d}" fill="none" stroke="#2b2a2d" stroke-width="${ROAD_W - 28}" stroke-linejoin="round"/>
-      <path d="${path.d}" fill="none" stroke="#f2efe6" stroke-width="4" stroke-dasharray="36 30" opacity=".85"/>
-      ${markers.map((m, i) => `<g class="route-marker" data-route-marker="${i}" transform="translate(${m.x.toFixed(1)} ${m.y.toFixed(1)})"><circle r="9" style="fill:var(--accent-clair)"/><circle r="17" fill="none" style="stroke:var(--accent-clair)" stroke-width="1.5" opacity=".5"/><text x="-26" y="7" text-anchor="end" class="route-marker-text">0${i + 1}</text></g>`).join('')}
-      <g class="route-truck" data-route-truck="">${truckMarkup()}</g>`;
-  }
-
+  /* --- Mise en scène ------------------------------------------------------------------------- */
   const section = document.getElementById('en-route');
   if (!section) return;
-  const svg = section.querySelector('.route-world');
-  svg.innerHTML = sceneMarkup();
-  /* Téléphone : bande de route étroite à droite, le camion y reste à l'écran pendant que le texte défile. */
-  section.querySelector('.route-sticky').insertAdjacentHTML('beforeend', `<div class="route-lane" aria-hidden="true"><div class="route-lane-truck"><svg viewBox="-36 -182 72 360"><defs><filter id="route-blur-lane" x="-60%" y="-20%" width="220%" height="140%"><feGaussianBlur stdDeviation="7"/></filter></defs><g transform="rotate(90)">${truckMarkup(-90).replace(/route-blur/g, 'route-blur-lane')}</g></svg></div></div>`);
-  const laneBeacon = section.querySelector('.route-lane .route-beacon'), laneHalo = section.querySelector('.route-lane .route-beacon-halo');
-  // Essai « réalisme » (construction --realisme seulement) : vitesse, braquage, roulis, ombre, caméra (realisme.js).
-  const RX = root.CLTRealisme && document.body.classList.contains('realisme') ? root.CLTRealisme.mountRoute(api, section, svg) : null;
-  const cabLabel = svg.querySelector('[data-route-truck] .route-cab-label');
-  const truck = svg.querySelector('[data-route-truck]'), beacon = svg.querySelector('.route-beacon'), halo = svg.querySelector('.route-beacon-halo');
+  const M = 25, LANE = 26; // pixels ou unités par mètre : dessin de l'ordinateur, bande du téléphone
+  const DOSSIER = 'assets/route/';
+  // Cadres des images calculées, en mètres (voir tools/route-3d/) : corps 17,4 × 3,7 ; ombre 30 × 13, centrées sur le camion.
+  const camion = k => `<div class="rc-ombres"><img class="rc-ombre rc-droite" src="${DOSSIER}ombre-droite.webp" alt="" style="${boite(30, 13, k)}"><img class="rc-ombre rc-bas" src="${DOSSIER}ombre-bas.webp" alt="" style="${boite(30, 13, k)}"></div>
+    <div class="rc-caisse"><img class="rc-corps rc-droite" src="${DOSSIER}corps-droite.webp" alt="" style="${boite(17.4, 3.7, k)}"><img class="rc-corps rc-bas" src="${DOSSIER}corps-bas.webp" alt="" style="${boite(17.4, 3.7, k)}">
+      ${[[5.05, .78, 'a'], [5.05, -.78, 'b']].map(([x, y, c]) => `<i class="rc-gyro rc-gyro-${c}" style="${boite(2.6, 2.6, k, x, -y)}"></i>`).join('')}
+      ${[-1.01, 1.01].map(y => `<i class="rc-stop" style="${boite(1.5, 1.1, k, -8.15, y)}"></i>`).join('')}</div>`;
+  function boite(w, h, k, x = 0, y = 0) { return `left:${((x - w / 2) * k).toFixed(1)}px;top:${((y - h / 2) * k).toFixed(1)}px;width:${(w * k).toFixed(1)}px;height:${(h * k).toFixed(1)}px`; }
+  const image2 = (nom, style) => `<picture><source type="image/avif" srcset="${DOSSIER}${nom}.avif"><img src="${DOSSIER}${nom}.webp" alt="" decoding="async" style="${style}"></picture>`;
+  const media = matchMedia('(prefers-reduced-motion: reduce)'), etroit = matchMedia('(max-width: 720px)');
+  const still = () => media.matches || document.body.classList.contains('motion-reduced');
+  const RX = root.CLTRealisme ? root.CLTRealisme.routeModel(api) : null; // physique du camion (realisme.js)
   const items = Array.from(section.querySelectorAll('[data-route-step]'));
   const meter = section.querySelector('.route-progress > span');
-  const media = matchMedia('(prefers-reduced-motion: reduce)');
-  const still = () => media.matches || document.body.classList.contains('motion-reduced');
-  let frame = 0, shown = -1;
-  function paint() {
-    frame = 0;
-    const box = svg.getBoundingClientRect();
-    const rect = section.getBoundingClientRect();
-    const travel = Math.max(1, section.offsetHeight - innerHeight);
-    const quiet = still();
-    const flow = innerWidth <= 720;
-    if (flow) {
-      // Le texte défile normalement ; seul le gyrophare suit le défilement.
-      items.forEach(item => { item.style.opacity = ''; item.style.transform = ''; });
-      const b = root.CLTMotion ? root.CLTMotion.roadEffects(scrollY * 1.4, quiet ? 0 : 1).beacon : .6;
-      laneBeacon.setAttribute('opacity', (.55 + .45 * b).toFixed(3));
-      laneHalo.setAttribute('opacity', (.7 * b).toFixed(3));
-      if (RX) RX.lane(scrollY, !quiet);
-      return;
+  const sticky = section.querySelector('.route-sticky');
+  let vue = null, bande = null;
+
+  /* Ordinateur : le monde (1600 × 4300) est un plan d'images déplacé et mis à l'échelle par la carte graphique. */
+  const TRANCHES = [['paysage-1', 0, 1440], ['paysage-2', 1440, 1440], ['paysage-3', 2880, 1420]];
+  // Deux voitures en face, sur l'autre voie : position en fonction de la progression (donc réversible).
+  const VOITURES = [{ p: .40, y: 1650 }, { p: .78, y: 3350 }], VX = ROAD_X + 3.5 * M;
+  function monterVue() {
+    const n = document.createElement('div');
+    n.className = 'route-vue'; n.setAttribute('aria-hidden', 'true');
+    n.innerHTML = `<div class="route-plan">
+      ${TRANCHES.map(([nom, y, h]) => image2(nom, `left:640px;top:${y}px;width:960px;height:${h}px`)).join('')}
+      ${VOITURES.map(() => `<img class="route-voiture" src="${DOSSIER}voiture.webp" alt="" style="${boite(5.4, 6.8, M, .5, -.2)}">`).join('')}
+      <div class="route-camion">${camion(M)}</div>
+      ${(RX ? RX.puffs : []).map(() => '<i class="route-fumee"></i>').join('')}
+      ${image2('arbres', 'left:950px;top:0;width:550px;height:4300px')}
+      ${markers.map((m, i) => `<b class="route-borne mono" style="left:${m.x.toFixed(0)}px;top:${m.y.toFixed(0)}px">0${i + 1}</b>`).join('')}
+    </div><div class="route-nuages"></div>`;
+    sticky.prepend(n);
+    const q = c => n.querySelector(c), qa = c => Array.from(n.querySelectorAll(c));
+    return { n, plan: q('.route-plan'), camion: q('.route-camion'), caisse: q('.rc-caisse'), bas: qa('.rc-bas'), ombreDroite: q('.rc-ombre.rc-droite'), stops: qa('.rc-stop'), voitures: qa('.route-voiture'), fumees: qa('.route-fumee'), nuages: q('.route-nuages') };
+  }
+  /* Téléphone : une bande de route à droite ; le camion y reste à l'écran, le sol et les arbres défilent avec la page. */
+  function monterBande() {
+    const n = document.createElement('div');
+    n.className = 'route-lane'; n.setAttribute('aria-hidden', 'true');
+    n.innerHTML = `<div class="rl-sol"></div><div class="route-lane-truck"><div class="rl-suivi">${camion(LANE)}</div></div><div class="rl-arbres"></div>`;
+    sticky.append(n);
+    return { n, suivi: n.querySelector('.rl-suivi'), stops: Array.from(n.querySelectorAll('.rc-stop')) };
+  }
+  // Gyrophares, nuages : animations CSS, seulement quand la section est à l'écran.
+  if ('IntersectionObserver' in root) new IntersectionObserver(e => section.classList.toggle('route-active', e[0].isIntersecting)).observe(section);
+  else section.classList.add('route-active');
+
+  let frame = 0, shown = -1, avantP = null, avantT = 0, frein = 0;
+  /** Feux stop : ils s'allument quand le camion ralentit (progression ou défilement qui freine), s'éteignent en douceur. */
+  function allumer(stops, v) { stops.forEach(s => { s.style.opacity = v.toFixed(2); }); }
+  function paintVue(quiet) {
+    if (!vue) vue = monterVue();
+    const rect = section.getBoundingClientRect(), travel = Math.max(1, section.offsetHeight - innerHeight);
+    const w = vue.n.clientWidth || innerWidth, h = vue.n.clientHeight || innerHeight;
+    const p = quiet ? .62 : clamp(-rect.top / travel);
+    const state = (RX && !quiet ? RX.sample : sample)(p, w, h);
+    const [vx, vy, vw] = state.viewBox, k = w / vw;
+    vue.plan.style.transform = `scale(${k.toFixed(5)}) translate3d(${(-vx).toFixed(1)}px,${(-vy).toFixed(2)}px,0)`;
+    const { x, y, angle } = state.truck;
+    vue.camion.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${angle.toFixed(2)}deg)`;
+    vue.caisse.style.transform = RX && !quiet ? `translate3d(${(state.shake * .8).toFixed(2)}px,${(state.roll * .9).toFixed(2)}px,0)` : '';
+    // Un seul soleil : la lumière du camion passe de « vers la droite » à « vers le bas » pendant le virage.
+    const t = ease((angle - 15) / 60);
+    vue.bas.forEach(n => { n.style.opacity = t.toFixed(3); });
+    vue.ombreDroite.style.opacity = (1 - t).toFixed(3);
+    if (RX && !quiet) {
+      const ralentit = (RX.speedAt(p - .004) - RX.speedAt(p + .004)) * 40;
+      allumer(vue.stops, clamp(ralentit));
+      state.puffs.forEach((pf, i) => { const n = vue.fumees[i], o = pf.opacity; n.style.opacity = o.toFixed(3); if (o > .004) n.style.transform = `translate3d(${pf.x.toFixed(1)}px,${pf.y.toFixed(1)}px,0) scale(${(pf.r / 20).toFixed(3)})`; });
     }
-    const state = (RX && !quiet ? RX.sample : sample)(quiet ? .62 : -rect.top / travel, box.width || innerWidth, box.height || innerHeight);
-    svg.setAttribute('viewBox', state.viewBox.map(v => v.toFixed(1)).join(' '));
-    truck.setAttribute('transform', `translate(${state.truck.x.toFixed(1)} ${state.truck.y.toFixed(1)}) rotate(${state.truck.angle.toFixed(2)})`);
-    // Le logo du toit reste à l'endroit pour le visiteur, quelle que soit la direction du camion.
-    cabLabel.setAttribute('transform', `rotate(${(-state.truck.angle).toFixed(2)} 122 0)`);
-    if (RX) RX.paint(state, !quiet);
-    const fx = root.CLTMotion ? root.CLTMotion.roadEffects(state.distance * 2, quiet ? 0 : 1) : { beacon: .6 };
-    beacon.setAttribute('opacity', (.55 + .45 * fx.beacon).toFixed(3));
-    halo.setAttribute('opacity', (.7 * fx.beacon).toFixed(3));
+    VOITURES.forEach((c, i) => { vue.voitures[i].style.transform = `translate3d(${VX}px,${(c.y - (p - c.p) * 5200).toFixed(1)}px,0)`; });
+    vue.nuages.style.transform = `translate3d(0,${(-p * h * .9).toFixed(1)}px,0)`;
     items.forEach((item, i) => {
       item.style.opacity = quiet ? '' : state.opacities[i].toFixed(3);
       item.style.transform = quiet ? '' : `translate3d(0,${((1 - state.opacities[i]) * (i < state.active ? -30 : 30)).toFixed(1)}px,0)`;
@@ -162,6 +159,33 @@
       shown = state.active;
     }
     if (meter) meter.style.transform = `scaleX(${quiet ? 1 : state.progress})`;
+  }
+  /* Téléphone : la masse du camion. Quand le doigt lance la page, il prend un peu d'avance ; quand elle ralentit,
+     il freine (feux stop) et revient à sa place. Petites corrections de volant selon la distance. La boucle s'arrête au repos. */
+  let pos = 0, vit = 0, defil = 0;
+  function paintBande(time, quiet) {
+    if (!bande) bande = monterBande();
+    if (vue) items.forEach(item => { item.style.opacity = ''; item.style.transform = ''; });
+    if (quiet) { bande.suivi.style.transform = 'rotate(90deg)'; allumer(bande.stops, 0); return false; }
+    const dt = Math.min(.05, Math.max(.001, (time - avantT) / 1000)), s = scrollY;
+    const v = avantP === null || time - avantT > 200 ? 0 : (s - avantP) / dt;
+    avantP = s; avantT = time;
+    const lisse = defil + (v - defil) * (1 - Math.exp(-dt / .09));
+    const acc = (Math.abs(lisse) - Math.abs(defil)) / dt; defil = lisse;
+    const cible = Math.max(-34, Math.min(34, defil * .022));
+    vit += ((cible - pos) * 70 - vit * 13) * dt; pos += vit * dt;
+    frein += ((acc < -500 ? 1 : 0) - frein) * (1 - Math.exp(-dt / (acc < -500 ? .05 : .28)));
+    const d = s * 1.4, ecart = 1.5 * Math.sin(d / 520) + .6 * Math.sin(d / 233 + 1.7), cap = -(1.5 / 520 * Math.cos(d / 520) + .6 / 233 * Math.cos(d / 233 + 1.7)) * 100;
+    const secousse = Math.min(1, Math.abs(defil) / 900) * .35 * Math.sin(d / 7.3);
+    bande.suivi.style.transform = `translate3d(${(ecart + secousse).toFixed(2)}px,${pos.toFixed(2)}px,0) rotate(${(90 + cap).toFixed(2)}deg)`;
+    allumer(bande.stops, frein);
+    return Math.abs(defil) > 2 || Math.abs(vit) > .5 || Math.abs(pos) > .3 || frein > .02;
+  }
+  function paint(time) {
+    frame = 0;
+    const quiet = still();
+    if (!etroit.matches) { paintVue(quiet); return; }
+    if (paintBande(time || performance.now(), quiet)) request();
   }
   const request = () => { if (!frame) frame = requestAnimationFrame(paint); };
   addEventListener('scroll', request, { passive: true });

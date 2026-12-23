@@ -118,6 +118,8 @@
   .hero-preuves{display:none}
   .home-intro{font-size:16px}
   .route-steps p{font-size:15px}
+  .route-steps h3{font-size:22px}
+  .route-steps li:not(:last-child) p+p,.route-steps .route-tags{display:none!important}
   .earthworks-description,.networks-description{font-size:15px;max-width:none}
   .services.section-padding{padding-top:52px}
   .services-heading{margin-top:16px;margin-bottom:26px}

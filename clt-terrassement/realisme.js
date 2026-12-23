@@ -45,7 +45,7 @@
   const roadNoise = d => (Math.sin(d / 37) * .45 + Math.sin(d / 91 + 1.3) * .35 + Math.sin(d / 23.7 + 2.1) * .2);
 
   /* ==== 1. « En route » : camion vu de dessus ======================================================== */
-  const ROUTE = Object.freeze({ FRONT: 103, REAR: 92, ACC_RUN: 420, BRK_RUN: 380, CURVE_MIN: .48, N: 2000, ROLL: 3.2, CAM_OMEGA: 190 });
+  const ROUTE = Object.freeze({ FRONT: 157, REAR: 95, WIDE: 72, ACC_RUN: 240, BRK_RUN: 380, CURVE_MIN: .48, N: 2000, ROLL: 3.2, CAM_OMEGA: 190 });
   /**
    * Prépare la scène « En route » à partir de l'API de route.js (tracé, START, END).
    * - vitesse le long du tracé : démarrage depuis l'arrêt, ralentissement avant le virage (accélération latérale bornée),
@@ -92,12 +92,17 @@
     }
     dist[0] = START; dist[N] = END;
     for (let k = 1; k < N; k++) throttle[k] = Math.max(0, (speed[k + 1] - speed[k - 1]) * N / 2 / 9);
+    // Un camion de 15 m « prend large » : dans le virage, le conducteur écarte l'avant vers l'axe de la chaussée (à gauche)
+    // pour que l'arrière, qui coupe, ne morde pas sur l'accotement. Écart en fonction de la distance (donc réversible).
+    const W = ROUTE.WIDE, wide = d => W * smooth((d - 1270) / 320) * (1 - smooth((d - 1780) / 520));
+    const nose = d => { const q = at(d), o = wide(d); return { x: q.x + Math.sin(q.heading) * o, y: q.y - Math.cos(q.heading) * o }; };
+    const frontAt = d => { const n = nose(d), a = nose(d - 6), b = nose(d + 6); return { x: n.x, y: n.y, heading: Math.atan2(b.y - a.y, b.x - a.x) }; };
     // Trajectoire des essieux arrière : tractrice de l'essieu avant (déterministe, en fonction de la distance).
     const WB = ROUTE.FRONT + ROUTE.REAR, S_FROM = START - 300, S_STEP = 1;
     const rearX = [], rearY = [];
     let r = at(S_FROM - WB);
     for (let d = S_FROM; d <= END + S_STEP; d += S_STEP) {
-      const f = at(d + ROUTE.FRONT);
+      const f = frontAt(d + ROUTE.FRONT);
       const dx = f.x - r.x, dy = f.y - r.y, l = Math.hypot(dx, dy) || 1;
       r = { x: f.x - dx / l * WB, y: f.y - dy / l * WB };
       rearX.push(r.x); rearY.push(r.y);
@@ -106,7 +111,7 @@
       const d = Math.max(S_FROM, Math.min(END, distance));
       const fi = (d - S_FROM) / S_STEP, i = Math.min(rearX.length - 2, Math.floor(fi)), f = fi - i;
       const rx = mix(rearX[i], rearX[i + 1], f), ry = mix(rearY[i], rearY[i + 1], f);
-      const front = at(d + ROUTE.FRONT);
+      const front = frontAt(d + ROUTE.FRONT);
       const ang = Math.atan2(front.y - ry, front.x - rx);
       return { x: rx + Math.cos(ang) * ROUTE.REAR, y: ry + Math.sin(ang) * ROUTE.REAR, angle: ang / DEG,
         steer: Math.max(-35, Math.min(35, wrap(front.heading - ang) / DEG)) };
@@ -130,7 +135,7 @@
     const puffs = Array.from({ length: PUFFS }, (_, j) => {
       const goal = cumul[N] * (j + .5) / PUFFS;
       let k = 0; while (k < N && cumul[k] < goal) k++;
-      const ps = poses[k], a = ps.angle * DEG, lx = 70, ly = -31;
+      const ps = poses[k], a = ps.angle * DEG, lx = 102, ly = -9;
       return { p: k / N, x: ps.x + Math.cos(a) * lx - Math.sin(a) * ly, y: ps.y + Math.sin(a) * lx + Math.cos(a) * ly, strength: Math.min(1, weight[k] / wMax + .15) };
     });
     const PUFF_LIFE = .05;
@@ -328,97 +333,6 @@
   }
   const vib = (t, seed) => Math.sin(t * 71 + seed) * .55 + Math.sin(t * 113 + seed * 2.3) * .3 + Math.sin(t * 29 + seed * .7) * .15;
 
-  /** Scène « En route » : appelé par route.js juste après la construction du dessin. */
-  function mountRoute(route, section, svg) {
-    const model = routeModel(route);
-    const truck = svg.querySelector('[data-route-truck]');
-    const innerShadow = truck.querySelector('.route-truck-shadow');
-    // Ombre posée au sol, décalée toujours du même côté (un seul soleil, comme pour les arbres), hors du groupe du camion.
-    const shadow = el('g', { class: 'rx-shadow', 'aria-hidden': 'true', style: 'display:none' });
-    shadow.innerHTML = '<rect x="-156" y="-30" width="332" height="62" rx="12" fill="#000" opacity=".3" filter="url(#route-blur)"/>';
-    truck.before(shadow);
-    // Caisse (tout sauf roues et ombre) : elle prend le roulis ; la pelle, plus haute, un peu plus.
-    const body = el('g', { class: 'rx-body' });
-    const wheels = [];
-    [...truck.children].forEach(n => {
-      if (n === innerShadow) return;
-      if (n.tagName.toLowerCase() === 'rect' && n.getAttribute('height') === '9') { wheels.push(n); return; }
-      body.append(n);
-    });
-    truck.append(body);
-    const machine = body.querySelector('.route-machine');
-    const front = wheels.filter(w => Number(w.getAttribute('x')) + 9 > 0).map(w => ({ n: w, cx: Number(w.getAttribute('x')) + 9, cy: Number(w.getAttribute('y')) + 4.5 }));
-    // Arbres : plus hauts que la route, ils glissent un peu plus vite qu'elle (parallaxe de hauteur).
-    const trees = [...svg.children].filter(n => n.tagName.toLowerCase() === 'g' && n.querySelector('circle[r="28"]'));
-    const treeLayer = el('g', { class: 'rx-trees' });
-    if (trees.length) { trees[0].before(treeLayer); trees.forEach(t => treeLayer.append(t)); }
-    const puffLayer = el('g', { class: 'rx-puffs', 'aria-hidden': 'true' });
-    model.puffs.forEach(() => puffLayer.append(el('circle', { r: '0', fill: '#5d5957', opacity: '0', filter: 'url(#route-blur)', style: 'display:none' })));
-    svg.append(puffLayer);
-    const puffNodes = [...puffLayer.children];
-    // Téléphone : bande de route étroite, camion fixe ; il tient sa voie avec de petites corrections (fonction du défilement).
-    const lane = section.querySelector('.route-lane-truck svg > g');
-    let laneBody = null, laneWheels = [];
-    if (lane) {
-      const laneShadow = lane.querySelector('.route-truck-shadow');
-      laneBody = el('g', { class: 'rx-body' });
-      [...lane.children].forEach(n => {
-        if (n === laneShadow) return;
-        if (n.tagName.toLowerCase() === 'rect' && n.getAttribute('height') === '9') { if (Number(n.getAttribute('x')) + 9 > 0) laneWheels.push({ n, cx: Number(n.getAttribute('x')) + 9, cy: Number(n.getAttribute('y')) + 4.5 }); return; }
-        laneBody.append(n);
-      });
-      lane.append(laneBody);
-    }
-    let active = null;
-    function mode(on) {
-      if (active === on) return;
-      active = on;
-      shadow.style.display = on ? '' : 'none';
-      if (innerShadow) innerShadow.style.display = on ? 'none' : '';
-      puffLayer.style.display = on ? '' : 'none';
-      if (!on) {
-        body.removeAttribute('transform'); if (machine) machine.removeAttribute('transform'); treeLayer.removeAttribute('transform');
-        front.forEach(w => w.n.removeAttribute('transform'));
-        if (lane) { lane.setAttribute('transform', 'rotate(90)'); laneBody.removeAttribute('transform'); laneWheels.forEach(w => w.n.removeAttribute('transform')); }
-      }
-    }
-    return {
-      sample: model.sample,
-      model,
-      /** Effets de l'état réaliste (on = animations permises) ; sans eux, la scène redevient exactement l'actuelle. */
-      paint(state, on) {
-        mode(on);
-        if (!on) return;
-        const { x, y, angle, steer } = state.truck;
-        const r = angle * DEG, roll = state.roll;
-        // Ombre : suit le camion, décalage fixe dans le monde (soleil en haut à gauche), poussée vers l'extérieur par le roulis.
-        set(shadow, 'transform', `translate(${(x + 8 - Math.sin(r) * roll * 1.6).toFixed(1)} ${(y + 11 + Math.cos(r) * roll * 1.6).toFixed(1)}) rotate(${angle.toFixed(2)})`);
-        set(body, 'transform', `translate(${(state.shake * .6).toFixed(2)} ${roll.toFixed(2)})`);
-        if (machine) set(machine, 'transform', `translate(0 ${(roll * .7).toFixed(2)})`);
-        front.forEach(w => set(w.n, 'transform', `rotate(${steer.toFixed(2)} ${w.cx} ${w.cy})`));
-        const [vx, vy, vw, vh] = state.viewBox, cx = vx + vw / 2, cy = vy + vh / 2;
-        set(treeLayer, 'transform', `translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(1.035) translate(${(-cx).toFixed(1)} ${(-cy).toFixed(1)})`);
-        state.puffs.forEach((pf, i) => {
-          const n = puffNodes[i], show = pf.opacity > .004;
-          n.style.display = show ? '' : 'none';
-          if (!show) return;
-          set(n, 'cx', pf.x.toFixed(1)); set(n, 'cy', pf.y.toFixed(1)); set(n, 'r', pf.r.toFixed(1)); set(n, 'opacity', pf.opacity.toFixed(3));
-        });
-      },
-      /** Téléphone : petites corrections de trajectoire et vibrations, fonctions de la position de défilement. */
-      lane(scroll, on) {
-        mode(on);
-        if (!on || !lane) return;
-        const s = scroll * 1.4;
-        const drift = 2.6 * Math.sin(s / 520) + 1.1 * Math.sin(s / 233 + 1.7);
-        const heading = Math.atan((2.6 / 520) * Math.cos(s / 520) + (1.1 / 233) * Math.cos(s / 233 + 1.7)) / DEG;
-        set(lane, 'transform', `translate(${(-drift).toFixed(2)} 0) rotate(${(90 + heading * 2.2).toFixed(2)})`);
-        set(laneBody, 'transform', `translate(${(roadNoise(s) * .35).toFixed(2)} 0)`);
-        laneWheels.forEach(w => set(w.n, 'transform', `rotate(${(heading * 6).toFixed(2)} ${w.cx} ${w.cy})`));
-      }
-    };
-  }
-
   /** Scène « Livraison » : appelé par app.js à la préparation de la scène. */
   function mountArrival(element, motion) {
     const model = arrivalModel(motion);
@@ -494,5 +408,5 @@
     };
   }
 
-  root.CLTRealisme = Object.assign({}, api, { mountRoute, mountArrival });
+  root.CLTRealisme = Object.assign({}, api, { mountArrival });
 })(typeof globalThis === 'undefined' ? this : globalThis);
