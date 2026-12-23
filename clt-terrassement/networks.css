@@ -1,4 +1,4 @@
-/* Scène VRD : planche technique en coupe. Les couleurs des réseaux suivent celles des grillages avertisseurs
+/* Scène VRD : maquette en coupe, images de synthèse 3D (tools/vrd-3d/). Les couleurs des réseaux suivent celles des grillages avertisseurs
    (eau bleu, électricité rouge, télécom vert, assainissement marron) ; l'interface garde le rouge CLT. */
 .networks-section{height:340svh;min-height:2300px;position:relative;background:#0b0405;color:#f4f0e8;isolation:isolate;border-top:1px solid #382e30}
 .networks-sticky{position:sticky;top:0;height:100svh;min-height:min(760px,100svh);overflow:hidden;padding:33px var(--gutter,5vw);background:radial-gradient(ellipse at 66% 58%,#2a201b 0,transparent 62%),#0b0405}
@@ -19,36 +19,18 @@
 .networks-power{color:#f06b5f;--networks-color:#e2493b}
 .networks-telecom{color:#6fc887;--networks-color:#4fb36b}
 .networks-drain{color:#c99366;--networks-color:#a5734a}
-.networks-world{position:absolute;right:0;top:64px;bottom:58px;width:72%;height:auto;max-height:calc(100% - 122px);overflow:visible;pointer-events:none}
-/* Réseaux */
-.networks-route{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.networks-route-guide{stroke:var(--networks-color);stroke-opacity:.28;stroke-width:3;stroke-dasharray:3 9}
-.networks-pipe-shadow{stroke:#0c0a09;stroke-width:19}
-.networks-pipe{stroke:var(--networks-color);stroke-width:13}
-.networks-pipe-shine{stroke:#fff;stroke-opacity:.4;stroke-width:3;transform:translateY(-2px)}
-.networks-power .networks-pipe-shadow,.networks-telecom .networks-pipe-shadow{stroke-width:15}
-.networks-power .networks-pipe,.networks-telecom .networks-pipe{stroke-width:9}
-.networks-power .networks-pipe-shine,.networks-telecom .networks-pipe-shine{stroke-width:2}
-.networks-drain .networks-pipe-shadow{stroke-width:24}
-.networks-drain .networks-pipe{stroke-width:17}
-.networks-main{fill:none;stroke-linecap:butt}
-.networks-main-shine{fill:none;stroke:#fff;stroke-opacity:.35}
-.networks-port{fill:#2b2827;stroke:#c9bfae;stroke-width:3}
-.networks-port-core{fill:var(--networks-color);stroke:none}
-.networks-coupler{fill:var(--networks-color);stroke:#15110f;stroke-width:2}
-.networks-coupler path{fill:none;stroke:#f6eddd;stroke-opacity:.6;stroke-width:2}
-.networks-flow-halo{fill:#fff;fill-opacity:.16;stroke:none}
-.networks-flow-symbol{fill:#fff7e0;stroke:#15201c;stroke-width:.8;paint-order:stroke;stroke-linecap:round}
-.networks-flow-dot{fill:#fff8e9;stroke:var(--networks-color);stroke-width:2}
-.networks-ghost path{fill:none;stroke-width:3;stroke-dasharray:7 7;stroke-linecap:round}
+/* L'image 3D (canvas), son affiche avant chargement, et le dessin d'étiquettes posé exactement dessus */
+.networks-visuel{position:absolute;right:0;top:46px;bottom:34px;width:74%;pointer-events:none}
+.networks-visuel>*,.networks-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:block}
+.networks-visuel .networks-world{overflow:visible;max-height:none;top:0;bottom:0;right:0}
+.networks-visuel.pret .networks-poster{visibility:hidden}
 /* Légendes techniques, liées à l'étape */
 .networks-label{fill:#e2d6cd;font:700 17px var(--mono,'Space Mono',monospace);letter-spacing:.06em;transition:opacity .35s}
 .networks-label path{fill:none;stroke:#b8a69a;stroke-width:1.2}
 .networks-label circle{fill:var(--accent-clair);stroke:none}
 .networks-label text{paint-order:stroke;stroke:#0b0405;stroke-width:4px;stroke-linejoin:round}
-.networks-label-fill{opacity:0}
-.networks-section[data-network-phase="2"] .networks-label-open{opacity:0}
-.networks-section[data-network-phase="2"] .networks-label-fill{opacity:1}
+.networks-label-open,.networks-label-sand,.networks-label-net{opacity:0}
+.networks-section[data-networks-reperes="fouille"] .networks-label-open,.networks-section[data-networks-reperes="sable"] .networks-label-sand,.networks-section[data-networks-reperes="grillage"] :is(.networks-label-sand,.networks-label-net){opacity:1}
 .networks-bottom{position:absolute;left:var(--gutter,5vw);right:var(--gutter,5vw);bottom:29px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;z-index:5}
 .networks-stops{display:flex;gap:31px}
 .networks-step{position:relative;border:0;background:none;color:#c4b4ae;font-size:13px;line-height:1.4;padding:15px 0 12px;min-height:47px;cursor:pointer}
@@ -70,7 +52,7 @@ body.motion-reduced .networks-sticky{position:relative;height:max(860px,100svh)}
  .networks-title{font-size:6.4vw}
  .networks-description{font-size:13px}
  .networks-legend{grid-template-columns:max-content;gap:9px}
- .networks-world{width:66%}
+ .networks-visuel{width:68%}
  .networks-label{font-size:20px}
 }
 @media(max-width:720px),(max-width:1050px) and (orientation:portrait){
@@ -86,7 +68,7 @@ body.motion-reduced .networks-sticky{position:relative;height:max(860px,100svh)}
  .networks-legend{width:auto;margin-top:12px;grid-template-columns:repeat(4,max-content);gap:14px;font-size:10px}
  .networks-legend-item{gap:5px}
  .networks-legend-item svg{width:14px;height:14px}
- .networks-world{left:0;right:0;width:100%;top:auto;bottom:84px;height:calc(100% - 392px);max-height:none}
+ .networks-visuel{left:0;right:0;width:100%;top:auto;bottom:84px;height:calc(100% - 392px)}
  .networks-annotations{display:none}
  .networks-bottom{bottom:22px;gap:12px;align-items:flex-end}
  .networks-stops{gap:20px}
@@ -95,10 +77,10 @@ body.motion-reduced .networks-sticky{position:relative;height:max(860px,100svh)}
  .networks-caption{max-width:110px}
  body.motion-reduced .networks-sticky{height:max(800px,100svh)}
 }
-@media(max-width:370px){.networks-stops{gap:15px}.networks-caption{display:none}.networks-legend{gap:10px;grid-template-columns:repeat(2,max-content)}.networks-description{font-size:12px}.networks-world{height:calc(100% - 410px)}}
+@media(max-width:370px){.networks-stops{gap:15px}.networks-caption{display:none}.networks-legend{gap:10px;grid-template-columns:repeat(2,max-content)}.networks-description{font-size:12px}.networks-visuel{height:calc(100% - 410px)}}
 @media(max-height:720px) and (min-width:721px){
  body:not(.motion-reduced) .networks-copy{margin-top:24px}
  body:not(.motion-reduced) .networks-description{min-height:0;margin-top:14px}
- body:not(.motion-reduced) .networks-world{top:50px;bottom:52px}
+ body:not(.motion-reduced) .networks-visuel{top:40px;bottom:34px}
 }
 @media(prefers-reduced-motion:reduce){.networks-step::after,.networks-label{transition:none}}

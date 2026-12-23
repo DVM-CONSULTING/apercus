@@ -145,7 +145,8 @@ body.motion-reduced .route-steps li{position:static;opacity:1;transform:none}
   .journey .truck-scene{bottom:calc(20% - 2.4vw)}
   .networks-section .networks-sticky,body.motion-reduced .networks-section .networks-sticky{position:sticky;top:0;z-index:2;height:56svh;min-height:420px;padding-top:22px;box-shadow:0 24px 40px -18px #000c}
   .networks-section .networks-copy,.networks-section .networks-sticky>.networks-legend,.networks-section .networks-bottom{display:none}
-  .networks-section .networks-world{top:58px;bottom:6px;height:calc(100% - 64px)}
+  .networks-section .networks-visuel{top:52px;bottom:-22px;height:calc(100% - 30px)}
+  .networks-section .networks-visuel>*,.networks-section .networks-poster img{object-position:center top}
   .scene-flow{display:block;list-style:none;margin:0;padding:0 var(--gutter) 30px;position:relative;z-index:1}
   .scene-flow li{padding:34px 0 0;min-height:48svh}
   .scene-flow li+li{border-top:1px solid var(--flow-line)}
@@ -464,4 +465,14 @@ body.motion-reduced .scene-service-contact .scene-service-more .icon-arrow{anima
 @media(max-width:720px){
   .route-lane{clip-path:inset(0);contain:paint}
   .route-lane-truck{margin:-406px 0 -406px}
+}
+/* Téléphones : l'image VRD prend toute la largeur et se fond dans le noir en bas, quelle que soit la hauteur de l'écran. */
+@media(max-width:480px){
+  .networks-section .networks-visuel>*,.networks-section .networks-poster img{height:auto;bottom:auto;aspect-ratio:1080/1030}
+  .networks-section .networks-canvas,.networks-section .networks-poster img{-webkit-mask-image:linear-gradient(#000 calc(100% - 52px),#0000);mask-image:linear-gradient(#000 calc(100% - 52px),#0000)}
+}
+/* Entre téléphone et tablette : la maquette est plus étroite que l'écran, ses côtés se fondent dans le noir. */
+@media(min-width:481px) and (max-width:720px){
+  .networks-section .networks-visuel>*{width:auto;height:100%;aspect-ratio:1080/1030;left:50%;right:auto;transform:translateX(-50%)}
+  .networks-section .networks-canvas,.networks-section .networks-poster{-webkit-mask-image:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000);mask-image:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000)}
 }

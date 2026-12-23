@@ -267,7 +267,7 @@ aApproche([
   ['#en-route', () => chargerTous(['motion.js', 'realisme.js', 'route.js']).catch(signaler)],
   ['#livraison', () => chargerTous(['motion.js', 'wheels.js', ...rx]).then(() => addTransport('livraison')).catch(signaler)],
   ['#terrassement', () => chargerTous(['motion.js', 'earthworks.js']).then(() => addIllustrated({ id: 'terrassement', global: 'CLTEarthworks', controls: '[data-earth-step]', positions: [.15, .42, .82], still: [.15, .42, .94], reducedClass: 'earthworks-static' })).catch(signaler)],
-  ['#reseaux', () => chargerTous(['motion.js', 'networks.js']).then(() => addIllustrated({ id: 'reseaux', global: 'CLTNetworks', controls: '[data-network-step]', positions: [.36, .62, .99], still: [.42, .72, 1] })).catch(signaler)],
+  ['#reseaux', () => chargerTous(['motion.js', 'networks.js']).then(() => addIllustrated({ id: 'reseaux', global: 'CLTNetworks', controls: '[data-network-step]', positions: [.40, .62, .99], still: [.42, .62, 1] })).catch(signaler)],
   ['#prestations', () => {
     stackReady = true;
     stackServicePanels();
