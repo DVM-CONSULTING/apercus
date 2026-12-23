@@ -1,0 +1,103 @@
+/* Coffre d'accès de l'aperçu Fperf — mise en scène (pas une protection réelle).
+   Porte ronde en acier brossé reprise du coffre de l'application Aeralto de David
+   (pênes qui s'allument à chaque chiffre, molette qui tourne, porte qui pivote, lumière). */
+html.coffre-ferme,html.coffre-ferme body{overflow:hidden!important}
+html.coffre-ferme body>*:not(#coffre):not(.cf-drap):not(.cf-flash){visibility:hidden}
+#coffre{--fond:#100e0d;--panneau:#1a1716;--texte:#f4ece4;--doux:#b9aca2;--bord:#3d3531;--orange:#ff6a13;--porte:380px;
+  position:fixed;inset:0;z-index:9999;isolation:isolate;overflow:hidden auto;display:flex;flex-direction:column;
+  background:var(--fond);color:var(--texte);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .5s}
+.cf-aurore{position:absolute;z-index:-1;inset:-15%;pointer-events:none;background:radial-gradient(ellipse at 12% 38%,rgba(255,106,19,.16),transparent 46%),radial-gradient(ellipse at 86% 66%,rgba(255,190,140,.07),transparent 46%);animation:cf-aurore 30s ease-in-out infinite alternate}
+@keyframes cf-aurore{to{transform:translate3d(3%,2%,0);opacity:.7}}
+#coffre:after{content:"";pointer-events:none;position:absolute;z-index:-1;inset:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.22' d='M0 0h120v120H0z'/%3E%3C/svg%3E")}
+.cf-entete,.cf-pied{width:100%;max-width:1320px;margin:0 auto;padding:26px 48px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex:none}
+.cf-marque{display:inline-flex;align-items:center;gap:12px;font:800 1.7rem/1 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;letter-spacing:.02em;text-transform:uppercase}
+.cf-marque svg{width:38px;height:38px}
+.cf-marque i{font-style:normal;color:var(--orange)}
+.cf-conf{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--doux)}
+.cf-compo{flex:1;width:100%;max-width:1160px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:center;padding:10px 32px 30px}
+.cf-illu{text-align:center}
+.cf-legende{margin:40px 0 0;font:800 1.7rem/1.05 "Barlow Condensed",Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.cf-legende em{font-style:normal;color:var(--orange)}
+.cf-sous-legende{color:var(--doux);margin:10px 0 0;font-size:14px}
+/* ---------- La porte ---------- */
+.cf-objet{--n:0;position:relative;width:var(--porte);max-width:100%;aspect-ratio:1;margin:auto;perspective:1100px}
+.cf-bati{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,transparent 63%,rgba(0,0,0,.6) 64%,transparent 66%),conic-gradient(#201c1a,#45403c,#201c1a,#37322f,#201c1a,#45403c,#201c1a);box-shadow:inset 0 2px 0 rgba(255,255,255,.08),inset 0 -6px 16px rgba(0,0,0,.6),0 40px 80px -30px #000}
+.cf-trou{position:absolute;inset:7%;border-radius:50%;background:#030202;box-shadow:inset 0 0 30px #000}
+.cf-lumiere{z-index:1;position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,#fff 0%,#fff1e2 35%,#ffb679 60%,rgba(255,106,19,0) 75%);opacity:0;transform:scale(.6)}
+.cf-porte{z-index:2;position:absolute;inset:7.5%;border-radius:50%;transform-origin:2% 50%;transform-style:preserve-3d}
+/* épaisseur de la porte : disques empilés derrière la face */
+.cf-tranche{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 90deg,#2b2725,#6b655f,#2b2725,#57514c,#2b2725);transform:translateZ(calc(var(--k) * -4px))}
+.cf-tranche.cf-dos{background:radial-gradient(circle at 60% 40%,#3a3532,#141211)}
+.cf-face{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),conic-gradient(from 200deg,#75706b,#d2cdc7,#827c76,#ebe6e0,#7a746e,#c2bcb5,#75706b);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),inset 0 10px 24px rgba(255,255,255,.18),inset 0 -14px 28px rgba(0,0,0,.45)}
+.cf-face:after{content:"";position:absolute;inset:14%;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 1px 0 1px rgba(255,255,255,.25)}
+.cf-pene{position:absolute;left:50%;top:50%;width:12%;height:5.2%;margin:-2.6% 0 0 -6%;transform:rotate(var(--a)) translateX(calc(var(--porte) * .4));transition:transform 450ms cubic-bezier(.6,0,.2,1)}
+.cf-pene i{display:block;width:100%;height:100%;border-radius:3px;background:linear-gradient(#625c57,#2b2725);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 4px rgba(0,0,0,.6);transition:background 250ms,box-shadow 250ms}
+.cf-pene[data-allume=true] i{background:linear-gradient(#ffd9bd,#ff6a13);box-shadow:0 0 14px #ff8a3d,inset 0 1px 0 #fff}
+.cf-molette{position:absolute;inset:30%;border-radius:50%;background:conic-gradient(from 30deg,#2c2826,#615b55,#2c2826,#524c47,#2c2826);box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.3);transform:rotate(calc(var(--n) * 36deg));transition:transform 1s cubic-bezier(.65,0,.25,1)}
+.cf-grad{position:absolute;inset:4%;border-radius:50%;background:repeating-conic-gradient(from -1deg,rgba(255,255,255,.55) 0 2deg,transparent 2deg 15deg);-webkit-mask:radial-gradient(circle,transparent 80%,#000 81%);mask:radial-gradient(circle,transparent 80%,#000 81%)}
+.cf-repere{position:absolute;left:50%;top:-3%;width:3px;height:9%;margin-left:-1.5px;border-radius:2px;background:var(--orange);box-shadow:0 0 8px rgba(255,106,19,.9)}
+.cf-centre{position:absolute;inset:22%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#221e1c,#0a0908);box-shadow:inset 0 2px 6px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.15)}
+.cf-centre svg{width:58%;height:58%;color:#efe7df;transform:rotate(calc(var(--n) * -36deg));transition:transform 1s cubic-bezier(.65,0,.25,1)}
+/* ---------- Le panneau du code ---------- */
+.cf-contenu{min-width:0;padding:32px;background:var(--panneau);border:1px solid rgba(61,53,49,.65);border-radius:24px;box-shadow:0 24px 80px rgba(0,0,0,.25)}
+.cf-surtitre{margin:0;color:#ff8a3d;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.cf-contenu h1{font:800 clamp(2.2rem,3.4vw,3rem)/.95 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;text-transform:uppercase;margin:10px 0 0}
+.cf-contenu h1 em{font-style:normal;color:var(--orange)}
+.cf-chapo{font-size:15px;line-height:1.6;color:var(--doux);margin:12px 0 0}
+.cf-cases{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:22px 0 8px;max-width:300px}
+.cf-cases span{height:56px;border:1px solid #6f645d;border-radius:9px;background:#221e1c;display:grid;place-items:center;transition:border-color .2s,background .2s,box-shadow .2s}
+.cf-cases span.pleine{border-color:var(--orange);background:rgba(255,106,19,.14);box-shadow:0 0 12px rgba(255,106,19,.35)}
+.cf-cases span.pleine:after{content:"";width:11px;height:11px;border-radius:50%;background:var(--texte)}
+.cf-cases span.tape{animation:cf-tape 380ms cubic-bezier(.2,1.6,.4,1)}
+@keyframes cf-tape{0%{transform:translateY(6px) scale(.85);box-shadow:0 0 0 0 rgba(255,138,61,.7)}60%{transform:translateY(-3px) scale(1.06)}100%{transform:none;box-shadow:0 0 0 10px rgba(255,138,61,0)}}
+.cf-etat{min-height:1.4em;margin:0 0 12px;font-size:14px;color:var(--doux)}
+.cf-pave{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px}
+.cf-pave button{height:52px;border-radius:11px;border:1px solid var(--bord);background:#221e1c;color:var(--texte);font:600 1.15rem Inter,system-ui,sans-serif;cursor:pointer;transition:transform 120ms ease-out,filter 120ms ease-out,border-color .2s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.cf-pave button:hover{border-color:#6f645d}
+.cf-pave button:active,.cf-pave button.appui{transform:scale(.95);border-color:var(--orange)}
+.cf-pave .cf-eff{font-size:.82rem;color:var(--doux)}
+.cf-pave .cf-ouvrir{background:linear-gradient(115deg,#ff9a55,#ff6a13);color:#140800;border-color:#ff8a3d;box-shadow:inset 0 1px 0 rgba(255,255,255,.3);font-weight:700;font-size:.95rem}
+#coffre button:focus-visible{outline:2px solid #ff8a3d;outline-offset:3px}
+.cf-pied{color:var(--doux);font-size:13px;padding-top:0;padding-bottom:20px}
+.cf-son{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--bord);background:none;color:var(--doux);font:inherit;cursor:pointer}
+.cf-son svg{width:18px;height:18px}
+.cf-son[aria-pressed=false] .cf-onde{display:none}
+/* ---------- États ---------- */
+[data-etat=ouverture] .cf-pene i{background:linear-gradient(#d8ffd4,#5cc457);box-shadow:0 0 14px #8fe08a}
+[data-etat=ouverture] .cf-pene{transform:rotate(var(--a)) translateX(calc(var(--porte) * .3));transition-delay:calc(var(--i) * 70ms)}
+[data-etat=ouverture] .cf-molette{transform:rotate(414deg);transition-delay:450ms}
+[data-etat=ouverture] .cf-centre svg{transform:rotate(-414deg);transition-delay:450ms}
+[data-etat=ouverture] .cf-porte{animation:cf-ouvrir 1050ms cubic-bezier(.55,0,.25,1) 1150ms both}
+[data-etat=ouverture] .cf-lumiere{animation:cf-lueur 800ms cubic-bezier(.16,1,.3,1) 1250ms both}
+[data-etat=ouverture] .cf-etat{color:#8fe08a;font-weight:600}
+[data-etat=ouverture] .cf-cases span{border-color:#5cc457;background:rgba(92,196,87,.14);box-shadow:0 0 12px rgba(92,196,87,.3)}
+[data-etat=echec] .cf-objet{animation:cf-refus 450ms}
+[data-etat=echec] .cf-pene i{background:linear-gradient(#ffb3b3,#d63a3a);box-shadow:0 0 14px #ff5d5d}
+[data-etat=echec] .cf-etat{color:#ff9a8a}
+[data-etat=echec] .cf-cases span{border-color:#d63a3a}
+@keyframes cf-ouvrir{to{transform:rotateY(-84deg)}}
+@keyframes cf-lueur{to{opacity:1;transform:scale(1)}}
+@keyframes cf-refus{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(3px)}}
+/* éclair : la lumière du coffre envahit l'écran, puis laisse voir le site sous sa housse */
+.cf-flash{position:fixed;z-index:10000;pointer-events:none;left:var(--fx,50%);top:var(--fy,50%);width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;opacity:0;background:radial-gradient(circle,#fff 0,#fff3e6 45%,#ffb679 62%,rgba(255,106,19,0) 72%)}
+.cf-flash.go{animation:cf-flash 1500ms cubic-bezier(.5,0,.3,1) both}
+@keyframes cf-flash{0%{opacity:1;transform:scale(1)}45%{opacity:1;transform:scale(90)}62%{opacity:1;transform:scale(90)}100%{opacity:0;transform:scale(90)}}
+/* la housse (canvas WebGL) */
+.cf-drap{position:fixed;inset:0;width:100%;height:100%;z-index:9998;pointer-events:none;transition:opacity .35s}
+.cf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:900px){#coffre{--porte:300px}.cf-compo{gap:32px}.cf-contenu{padding:24px}}
+@media (max-width:700px){
+  #coffre{--porte:min(46vw,190px,27svh)}
+  .cf-entete{padding:14px 20px}.cf-conf{font-size:11px}.cf-marque{font-size:1.3rem;gap:8px}.cf-marque svg{width:28px;height:28px}
+  .cf-compo{display:flex;flex-direction:column;justify-content:center;padding:0 20px 12px;gap:16px}
+  .cf-illu{width:100%}.cf-legende,.cf-sous-legende,.cf-chapo{display:none}
+  .cf-contenu{width:100%;padding:18px 20px;border-radius:20px}
+  .cf-contenu h1{font-size:1.9rem}
+  .cf-cases{margin:12px auto 6px;max-width:none}.cf-cases span{height:44px}
+  .cf-etat{margin-bottom:8px;font-size:13px}
+  .cf-pave{max-width:none}.cf-pave button{height:clamp(40px,6svh,50px)}
+  .cf-pied{padding:0 20px 12px;font-size:11px}.cf-son span{display:none}.cf-son{padding:0;width:40px;min-height:40px;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  .cf-aurore,.cf-porte,.cf-molette,.cf-centre svg,.cf-pene,.cf-objet,.cf-cases span{animation:none!important;transition:none!important}
+}

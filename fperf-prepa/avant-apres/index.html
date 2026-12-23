@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Fperf · avant / après</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(../fonts/barlow-condensed-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(../fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(../fonts/inter-latin-600-normal.woff2) format("woff2")}
+:root{--noir:#0d0b0a;--noir-2:#161210;--ligne:#2e2622;--creme:#f4ece4;--gris:#b9aca2;--orange:#ff6a13;--orange-2:#ff8a3d;
+  --display:"Barlow Condensed",Impact,"Arial Narrow",sans-serif;--texte:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;margin:0}
+html{background:var(--noir)}
+body{background:var(--noir);color:var(--creme);font:400 1rem/1.5 var(--texte);min-height:100vh;overflow-x:hidden}
+.demo{background:#ffd400;color:#140800;text-align:center;font:600 .72rem/1.3 var(--texte);letter-spacing:.08em;text-transform:uppercase;padding:7px 16px}
+main{max-width:1240px;margin:0 auto;padding:clamp(28px,5vw,56px) 16px 60px}
+.tete{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.eyebrow{font:600 .75rem var(--texte);letter-spacing:.16em;text-transform:uppercase;color:var(--orange-2)}
+h1{font:800 clamp(2.6rem,7vw,5.2rem)/.92 var(--display);text-transform:uppercase;margin-top:10px}
+h1 em{font-style:normal;color:var(--orange)}
+.onglets{display:inline-flex;padding:4px;border-radius:999px;border:1px solid var(--ligne);background:var(--noir-2)}
+.onglets button{font:600 .9rem var(--texte);color:var(--gris);background:none;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;transition:background .25s,color .25s}
+.onglets button[aria-pressed="true"]{background:var(--orange);color:#140800}
+.onglets button:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
+.aide{margin-top:14px;color:var(--gris);font-size:.9rem}
+.cadre{margin:26px auto 0;position:relative}
+.cadre.bureau{max-width:1200px}
+.cadre.mobile{max-width:380px}
+.ecran{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--ligne);box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 6px var(--noir-2);user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:ew-resize;background:#000}
+.mobile .ecran{border-radius:34px;box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 10px #050404,0 0 0 11px var(--ligne)}
+.ecran img{display:block;width:100%;height:auto;pointer-events:none}
+.ecran .avant{position:absolute;inset:0;height:100%;object-fit:cover;clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.poignee{position:absolute;top:0;bottom:0;left:var(--x,50%);width:0;pointer-events:none}
+.poignee:before{content:"";position:absolute;top:0;bottom:0;left:-1.5px;width:3px;background:var(--orange);box-shadow:0 0 24px rgba(255,106,19,.8)}
+.rond{position:absolute;top:50%;left:0;translate:-50% -50%;width:58px;height:58px;border-radius:50%;background:var(--orange);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:scale .2s}
+.rond svg{width:30px;height:30px;color:#140800}
+.ecran:hover .rond,.ecran.glisse .rond{scale:1.08}
+.etiq{position:absolute;top:16px;font:800 .95rem/1 var(--display);letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;border-radius:999px;pointer-events:none;transition:opacity .3s}
+.etiq.g{left:16px;background:rgba(13,11,10,.82);color:var(--creme);border:1px solid rgba(244,236,228,.25)}
+.etiq.d{right:16px;background:var(--orange);color:#140800}
+.mobile .etiq{top:auto;bottom:18px;font-size:.8rem}
+.curseur{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.curseur:focus-visible+.poignee .rond{outline:3px solid #fff;outline-offset:4px}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:34px}
+.ch{border:1px solid var(--ligne);background:var(--noir-2);border-radius:14px;padding:18px}
+.ch p{font-size:.82rem;color:var(--gris)}
+.ch b{display:block;font:800 clamp(1.7rem,3.4vw,2.4rem)/1 var(--display);margin-top:8px}
+.ch b s{color:var(--gris);font-size:.6em;text-decoration-thickness:2px;margin-right:8px}
+.ch b em{font-style:normal;color:var(--orange)}
+.liens{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.liens a{font:600 .92rem var(--texte);text-decoration:none;border-radius:999px;padding:12px 20px;border:1px solid var(--ligne);color:var(--creme)}
+.liens a.o{background:var(--orange);border-color:var(--orange);color:#140800}
+.liens a:hover{border-color:var(--orange-2)}
+.note{margin-top:22px;font-size:.78rem;color:#8d8079}
+footer{border-top:1px solid var(--ligne);padding:22px 16px;text-align:center;font-size:.78rem;color:#8d8079}
+footer a{color:var(--creme)}
+@media (max-width:640px){.chiffres{grid-template-columns:1fr}.etiq{font-size:.75rem;padding:6px 9px;top:10px}.etiq.g{left:10px}.etiq.d{right:10px}.rond{width:46px;height:46px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<aside class="demo" aria-label="Avertissement">Maquette de démonstration — non publiée · Belle Devanture</aside>
+<main>
+  <div class="tete">
+    <div>
+      <p class="eyebrow">Fperf · Chetouane Fahim · Grenoble</p>
+      <h1>Avant <em>/</em> après</h1>
+      <p class="aide">Fais glisser le rideau : à gauche le site actuel, à droite la nouvelle version.</p>
+    </div>
+    <div class="onglets" role="group" aria-label="Type d'écran">
+      <button type="button" data-vue="bureau" aria-pressed="true">Ordinateur</button>
+      <button type="button" data-vue="mobile" aria-pressed="false">Téléphone</button>
+    </div>
+  </div>
+
+  <div class="cadre bureau" id="cadre">
+    <div class="ecran" id="ecran" style="--x:50%">
+      <img class="apres" id="img-apres" src="img/bureau-apres.webp" width="1440" height="900" alt="Nouvelle version : premier écran du site">
+      <img class="avant" id="img-avant" src="img/bureau-avant.webp" width="1440" height="900" alt="Site actuel : premier écran">
+      <span class="etiq g">Site actuel</span>
+      <span class="etiq d">Nouvelle version</span>
+      <input class="curseur" id="curseur" type="range" min="0" max="100" step="0.1" value="50" aria-label="Position du rideau : à gauche le site actuel, à droite la nouvelle version">
+      <div class="poignee" aria-hidden="true"><span class="rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6 3 12l6 6M15 6l6 6-6 6"/></svg></span></div>
+    </div>
+  </div>
+
+  <div class="chiffres">
+    <div class="ch"><p>Poids à l'ouverture de la page</p><b><s>11,6 Mo</s><em>0,4 Mo</em></b></div>
+    <div class="ch"><p>Défauts d'accessibilité détectés</p><b><s>52</s><em>0</em></b></div>
+    <div class="ch"><p>Pages pour Google</p><b><s>1</s><em>12</em></b><p style="margin-top:6px">Combat, Entreprises, Blog et 8 articles</p></div>
+  </div>
+
+  <div class="liens">
+    <a class="o" href="../index.html">Voir la nouvelle version</a>
+    <a href="https://fperf-prepa.fr/" target="_blank" rel="noopener">Voir le site actuel</a>
+  </div>
+  <p class="note">Captures du premier écran prises le 12 décembre 2026, sur ordinateur (1440 × 900) et sur iPhone. Poids mesuré à l'ouverture, avant tout défilement ; défauts d'accessibilité relevés par l'outil axe-core.</p>
+</main>
+<footer>© <span data-annee>2026</span> Fperf — Digital experience by <a href="https://belledevanture.fr" target="_blank" rel="noopener">Belle Devanture</a></footer>
+<script>
+(function () {
+  document.querySelectorAll('[data-annee]').forEach(function (e) { e.textContent = new Date().getFullYear(); });
+  var ecran = document.getElementById('ecran'), curseur = document.getElementById('curseur'), cadre = document.getElementById('cadre');
+  var av = document.getElementById('img-avant'), ap = document.getElementById('img-apres');
+  var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var anim = null;
+  function poser(v) { ecran.style.setProperty('--x', v + '%'); curseur.value = v; }
+  function stop() { if (anim) { cancelAnimationFrame(anim); anim = null; } }
+  curseur.addEventListener('input', function () { stop(); poser(+curseur.value); });
+  function depuisPointeur(e) { var r = ecran.getBoundingClientRect(); poser(Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100))); }
+  ecran.addEventListener('pointerdown', function (e) { stop(); ecran.classList.add('glisse'); depuisPointeur(e); });
+  ecran.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' || ecran.classList.contains('glisse')) { stop(); depuisPointeur(e); } });
+  window.addEventListener('pointerup', function () { ecran.classList.remove('glisse'); });
+  /* balayage d'introduction : montre que le rideau bouge */
+  function balayage() {
+    if (reduit) { poser(50); return; }
+    var etapes = [[50, 0], [82, 900], [18, 1100], [50, 800]], i = 1, t0 = null, de = 50;
+    stop();
+    (function pas(t) {
+      if (!t0) t0 = t;
+      var cible = etapes[i][0], duree = etapes[i][1], k = Math.min(1, (t - t0) / duree);
+      k = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      poser(de + (cible - de) * k);
+      if (k >= 1) { de = cible; i++; t0 = t; if (i >= etapes.length) { anim = null; return; } }
+      anim = requestAnimationFrame(pas);
+    })(performance.now());
+  }
+  var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); setTimeout(balayage, 500); } }, { threshold: .5 });
+  io.observe(ecran);
+  document.querySelectorAll('[data-vue]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.dataset.vue;
+      document.querySelectorAll('[data-vue]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      cadre.className = 'cadre ' + v;
+      var w = v === 'mobile' ? 780 : 1440, h = v === 'mobile' ? 1328 : 900;
+      [av, ap].forEach(function (im) { im.width = w; im.height = h; });
+      av.src = 'img/' + v + '-avant.webp'; ap.src = 'img/' + v + '-apres.webp';
+      setTimeout(balayage, 200);
+    });
+  });
+})();
+</script>
+</body>
+</html>

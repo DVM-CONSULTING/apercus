@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 88" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="miel" x2="1" y2=".18">
+      <stop stop-color="#f0b45b" stop-opacity=".6"/>
+      <stop offset=".26" stop-color="#f9d48f"/>
+      <stop offset=".66" stop-color="#ffe2a8"/>
+      <stop offset="1" stop-color="#f3bd6c" stop-opacity=".6"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#miel)" d="m8 16 84-5-49-2 88-3-15-2q113-5 178 1l-18 2 28 1-13 3 19 1-4 3 6 3-17 1 11 2-4 2h13l-9 5 5 3-20 1 29 2-11 3 6 3-22 4 25 2-17 3 8 2-15 2 18 2-5 3 9 2-26 3 20 1-13 5 11 2-35 2 20 3-107 4 52 1-189 5 20-3-49 1 16-3-25-3 15-2-9-3 39-2-46-1 7-5-8-3 14-1-25-2 8-3-5-1 19-4-10-2 6-2-12-3 18-3-26-1 14-5-7-2 21-4-14-2 31-2-42-2 27-4Z"/>
+  <path fill="none" stroke="#f1b04c" stroke-width="1.7" opacity=".6" d="m5 31 52-3M1 47l82-2m-69 9 20-1M17 76l50-2m-22 4 32-2M191 5l107-2m-24 18 44-1m-21 23 19 1m-39 24h37m-125 9 123-3"/>
+  <path fill="none" stroke="#fffae5" stroke-width="2.4" opacity=".6" d="m12 35 87-5M37 18l97-4M7 64l41 2m4 10 151-2m36-8 78-1m-54-9 51-3m-89-37 84-3"/>
+</svg>

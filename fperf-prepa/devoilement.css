@@ -1,0 +1,7 @@
+/* Dévoilement : voile sombre posé dès le premier affichage, puis la housse WebGL prend le relais */
+html.devoilement:before{content:"";position:fixed;inset:0;z-index:99998;background:#0d0b0a;pointer-events:none}
+.cf-drap{position:fixed;inset:0;width:100%;height:100%;z-index:99999;transition:opacity .35s;cursor:pointer}
+.dv-saut{position:fixed;z-index:100000;right:16px;bottom:16px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid rgba(244,236,228,.45);background:rgba(13,11,10,.72);color:#f4ece4;font:600 .9rem Inter,system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;backdrop-filter:blur(6px)}
+.dv-saut:hover{background:#ff6a13;border-color:#ff6a13;color:#140800}
+.dv-saut:focus-visible{outline:3px solid #ff6a13;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html.devoilement:before{display:none}.cf-drap,.dv-saut{display:none}}
