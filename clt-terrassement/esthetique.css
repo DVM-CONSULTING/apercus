@@ -119,20 +119,21 @@
   .home-intro{font-size:16px}
   .route-steps p{font-size:15px}
   .earthworks-description,.networks-description{font-size:15px;max-width:none}
-  .services-heading{margin-top:18px;margin-bottom:28px}
-  .services-heading>p{max-width:none;margin-top:14px;font-size:16px;line-height:1.5}
+  .services.section-padding{padding-top:52px}
+  .services-heading{margin-top:16px;margin-bottom:26px}
+  .services-heading>p{display:none}
   .service-list .presta{min-height:0;grid-template-rows:auto auto auto;padding-bottom:0!important}
-  .presta-photo{min-height:0;aspect-ratio:1/.75;background:var(--ink)}
+  .presta-photo{min-height:0;aspect-ratio:1/.68;background:var(--ink);-webkit-mask-image:linear-gradient(#000 calc(100% - 3px),transparent calc(100% - 1px));mask-image:linear-gradient(#000 calc(100% - 3px),transparent calc(100% - 1px))}
   .presta-photo::after{background:linear-gradient(180deg,rgba(11,4,5,0) 80%,rgba(11,4,5,.8) 95%,var(--ink) 100%)}
   .presta-photo img{--z:var(--z-tel,1);object-position:var(--fx-tel,50% 50%);transform-origin:var(--zo-tel,50% 50%)}
   .presta .service-head{grid-area:2/1;margin-top:-14px;padding-bottom:2px}
   .presta .service-content>.service-detail,.presta .service-content .service-detail{margin:0}
-  .presta .service-name{font-size:9.4vw;line-height:1}
-  .service-panel.presta .service-content{grid-area:3/1;padding:4px var(--gutter) 22px}
-  .presta .service-content>div>p{font-size:16px;line-height:1.45}
-  .presta .service-detail>summary{margin-top:2px;font-size:12px}
+  .presta .service-name{font-size:7.9vw;line-height:1.05;white-space:nowrap}
+  .service-panel.presta .service-content{grid-area:3/1;padding:4px var(--gutter) 14px}
+  .presta .service-content>div>p{margin:0;font-size:16px;line-height:1.42}
+  .presta .service-detail>summary{margin-top:4px;padding:0;font-size:12px}
   .presta .service-content .service-detail>p:not(.service-list-title){margin-top:12px;font-size:15px}
-  .presta .text-link{margin-top:10px}
+  .presta .text-link{margin-top:4px;border-bottom:0;padding-bottom:0}
   .company .company-points p{font-size:15px;max-width:none}
   .company .company-intro{font-size:19px}
   .company .company-fleet{margin-top:28px}
