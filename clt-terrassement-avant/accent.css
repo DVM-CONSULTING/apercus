@@ -1,0 +1,21 @@
+/* COULEUR D'ACCENT (bleu) — les valeurs sont dans styles.css (:root), à changer là et nulle part ailleurs :
+     --accent        #1A5FE6  boutons pleins et bandes d'appel ; texte --accent-contraste (blanc) posé dessus (5,5:1) ;
+                              liens sur fond clair (4,9:1)
+     --accent-fonce  #1749B8  survol / appui des boutons ; texte et liens sur fond clair (7:1)
+     --accent-clair  #5B9BFF  accent sur le fond noir chaud #0b0405 : textes, filets, barres, points (7,3:1)
+     --accent-doux   #E8EFFF  fonds de pastilles sur fond clair
+   Les scènes dessinées en JavaScript (footer-dots.js) et en SVG lisent --accent-clair. Le favicon et l'icône
+   (assets/favicon.svg, apple-touch-icon.png) sont des fichiers : à refaire à la main si la couleur change. */
+::selection{background:var(--accent);color:var(--accent-contraste)}
+.button-light:hover,.button-accent,.header-cta-icon,.form-submit:hover,.form-submit:focus-visible,.form-next:hover,.form-next:focus-visible,.scene-service-contact .scene-service-link,.scroll-cue:hover .scroll-circle,.news-reel:hover .reel-play,.reel-toggle:hover,.bd-consentement__bouton:hover,.header-cta::before{color:var(--accent-contraste)}
+.button-light:hover,.button-accent,.header-cta-icon,.form-submit:hover,.form-submit:focus-visible,.form-next:hover,.form-next:focus-visible,.scene-service-contact .scene-service-link,.scroll-cue:hover .scroll-circle,.news-reel:hover .reel-play,.reel-toggle:hover,.bd-consentement__bouton:hover,.header-cta::before,.need input:checked+.need-box,.contact{background:var(--accent)}
+.form-next:hover,.form-next:focus-visible,.scroll-cue:hover .scroll-circle,.news-reel:hover .reel-play,.reel-toggle:hover,.bd-consentement__bouton:hover,.need input:checked+.need-box{border-color:var(--accent)}
+.header-cta:hover .header-cta-label,.header-cta:focus-visible .header-cta-label{color:var(--accent-contraste)}
+.header-cta:hover .icon-arrow,.header-cta:focus-visible .icon-arrow{stroke:var(--accent-contraste)}
+/* Bande d'appel : fond accent, texte blanc */
+.contact{color:var(--accent-contraste)}
+.contact .section-label,.contact-heading .section-label,.contact-direct>.mono,.contact-heading>p,.contact-direct>p,.contact a,.contact .acc{color:var(--accent-contraste)}
+/* Fonds clairs : le « clair » des textes devient l'accent foncé (AA) */
+.intro,.company,.quote-form,dialog,.scene-service,.bd-page main,.bd-form-retour,.panneau-clair{--accent-clair:var(--accent-fonce)}
+.scene-service-contact,.contact .quote-form,.bd-page .header,.bd-page .footer{--accent-clair:var(--accent-sur-noir)}
+.bd-a-confirmer{background:var(--accent-doux);color:#0b0405;outline:1px solid var(--accent)}

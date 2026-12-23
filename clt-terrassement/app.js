@@ -66,7 +66,9 @@ function addTransport(id) {
   // Effets de route : poussière derrière les roues (sous la caisse), gyrophare et phare (sur la cabine).
   $('.side-truck', element).insertAdjacentHTML('beforebegin', `<g class="truck-dust" aria-hidden="true">${'<ellipse rx="1" ry="1" opacity="0"/>'.repeat(10)}</g>`);
   $('.wheel-set', element).insertAdjacentHTML('afterend', `<g class="truck-lights" aria-hidden="true"><circle class="truck-headlight" cx="${motion.headlightPoint.x}" cy="${motion.headlightPoint.y}" r="34" opacity="0"/><circle class="truck-beacon-halo" cx="${motion.beaconPoint.x}" cy="${motion.beaconPoint.y}" r="46" opacity="0"/><circle class="truck-beacon" cx="${motion.beaconPoint.x}" cy="${motion.beaconPoint.y}" r="11" opacity="0"/></g>`);
-  register({ ...config, element, progress: 0, target: 0, phase: -1, manual: 0, initialized: false,
+  // Essai « réalisme » (construction --realisme seulement) : physique du camion et de la pelle, voir realisme.js.
+  const realisme = window.CLTRealisme && document.body.classList.contains('realisme') ? CLTRealisme.mountArrival(element, motion) : null;
+  register({ ...config, element, realisme, progress: 0, target: 0, phase: -1, manual: 0, initialized: false,
     truck: $('.truck-body', element), cargo: $('.cargo-pose', element), camera: $('.scene-camera', element),
     ramp: $('.loading-ramp', element), arm: $('.excavator-arm', element), tread: $('.track-tread', element),
     wheelSet: $('.wheel-set', element), roadLine: $('.road-line', element), roadTicks: $('.road-ticks', element),
@@ -100,7 +102,7 @@ function register(scene) {
   requestRender();
 }
 function drawTransport(scene, p, elapsed) {
-  const state = scene.sample(p, window.innerWidth <= 720);
+  const state = scene.realisme && !reduced ? scene.realisme.sample(p, window.innerWidth <= 720) : scene.sample(p, window.innerWidth <= 720);
   const speed = elapsed > 0 && scene.lastDistance !== null ? (state.distance - scene.lastDistance) / elapsed : 0;
   scene.lastDistance = state.distance;
   const fx = motion.roadEffects(state.distance, reduced ? 0 : speed);
@@ -120,6 +122,7 @@ function drawTransport(scene, p, elapsed) {
   scene.beacon.setAttribute('opacity', (.5 + .5 * fx.beacon).toFixed(3));
   scene.beaconHalo.setAttribute('opacity', (fx.beacon * .8).toFixed(3));
   scene.camera.setAttribute('transform', `translate(${state.cameraX} 628) scale(${state.cameraZoom}) translate(0 -628)`);
+  if (scene.realisme) scene.realisme.apply(state, p, !reduced);
   CLTWheels.update(scene.wheelSet, state.distance, elapsed);
   scene.tread.setAttribute('stroke-dashoffset', String(-state.trackDistance / motion.cargoScale));
   const units = $('.truck-scene', scene.element).clientWidth / 4000;
@@ -237,7 +240,8 @@ function stackServicePanels() {
   const base = window.innerWidth <= 720 ? 10 : 20;
   servicePanels.forEach((panel, i) => {
     panel.style.minHeight = `${tallest}px`;
-    const top = `${Math.round(Math.min(base + i * 14, window.innerHeight - tallest - 10))}px`;
+    // Panneaux à grande photo (.presta) : bord à bord, chaque photo recouvre entièrement la précédente.
+    const top = panel.classList.contains('presta') ? `${Math.min(0, window.innerHeight - tallest)}px` : `${Math.round(Math.min(base + i * 14, window.innerHeight - tallest - 10))}px`;
     panel.style.setProperty('--stick', top);
     const mark = panel.previousElementSibling;
     if (mark && mark.classList.contains('service-anchor')) mark.style.setProperty('--stick', top);
@@ -256,9 +260,11 @@ $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target !== d)
 
 /* ---- Ce qui se prépare à l'approche, dans l'ordre de la page ---- */
 const signaler = error => { console.warn(error && error.message ? error.message : error); };
+// Essai « réalisme » : chargé avec les deux scènes de camions, seulement si la page a été construite avec --realisme.
+const rx = document.body.classList.contains('realisme') ? ['realisme.js'] : [];
 aApproche([
-  ['#en-route', () => chargerTous(['motion.js', 'route.js']).catch(signaler)],
-  ['#livraison', () => chargerTous(['motion.js', 'wheels.js']).then(() => addTransport('livraison')).catch(signaler)],
+  ['#en-route', () => chargerTous(['motion.js', ...rx, 'route.js']).catch(signaler)],
+  ['#livraison', () => chargerTous(['motion.js', 'wheels.js', ...rx]).then(() => addTransport('livraison')).catch(signaler)],
   ['#terrassement', () => chargerTous(['motion.js', 'earthworks.js']).then(() => addIllustrated({ id: 'terrassement', global: 'CLTEarthworks', controls: '[data-earth-step]', positions: [.15, .42, .82], still: [.15, .42, .94], reducedClass: 'earthworks-static' })).catch(signaler)],
   ['#reseaux', () => chargerTous(['motion.js', 'networks.js']).then(() => addIllustrated({ id: 'reseaux', global: 'CLTNetworks', controls: '[data-network-step]', positions: [.36, .62, .99], still: [.42, .72, 1] })).catch(signaler)],
   ['#prestations', () => {

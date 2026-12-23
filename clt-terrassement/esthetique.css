@@ -1,0 +1,143 @@
+/* ---- Passe esthétique de l'accueil (23 décembre 2026) ----
+   Principe : les vraies photos de CLT portent la page ; textes plus grands et mieux contrastés ; moins de décor autour. */
+
+/* Premier écran : la photo respire (voile allégé), le camion passe à droite du titre, le titre est plein. */
+.hero-cine .hero-topline{display:none}
+.hero-cine .hero-cine-photo{overflow:hidden}
+.hero-cine .hero-photograph img{object-position:50% 68%;filter:saturate(1.06) contrast(1.03)}
+.hero-cine-voile{background:linear-gradient(180deg,rgba(11,4,5,.78) 0%,rgba(11,4,5,.5) 9%,rgba(11,4,5,0) 26%,rgba(11,4,5,0) 44%,rgba(11,4,5,.8) 80%,var(--ink) 100%),linear-gradient(90deg,rgba(11,4,5,.5) 0%,rgba(11,4,5,0) 48%)}
+.hero-topo{opacity:.22}
+.hero-cine h1{line-height:.92;text-shadow:0 2px 30px rgba(11,4,5,.45)}
+.hero-mot-acc{color:#fff;-webkit-text-stroke:0;background:none;animation:none}
+.hero-cine-accroche{color:#fff;font-size:clamp(17px,1.5vw,23px);line-height:1.4}
+.hero-cine .hero-actions .button{font-size:15px;font-weight:700}
+.hero-preuves{gap:12px 34px}
+.hero-preuves li{padding:0;border:0;border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;font-size:15px}
+.hero-preuve-ic{width:24px;height:24px;border-radius:0;background:none}
+.hero-preuve-ic svg{width:24px;height:24px;stroke:var(--accent-clair)}
+@media(min-width:901px){
+  .hero-cine .hero-photograph img{width:114%;max-width:none}
+  .hero-cine h1{font-size:clamp(50px,6.2vw,116px)}
+}
+
+/* Textes courants : lisibles sans plisser les yeux. */
+.home-intro,.route-steps p{font-size:16px;line-height:1.6}
+.route-steps p{color:#463e3e}
+.earthworks-description,.networks-description{font-size:16px;line-height:1.55;color:#ded3cf}
+.earthworks-description{max-width:330px}
+.journey-description{font-size:16px;line-height:1.55;color:#3d3738}
+
+/* Section 01 : titre sur trois lignes, sans mot isolé. */
+@media(min-width:901px){.sf-tete .display{font-size:clamp(40px,4.7vw,84px);white-space:nowrap}}
+
+/* Prestations : une grande photo réelle par prestation, bord à bord ; chacune recouvre la précédente au défilement. */
+.services.section-padding{padding-bottom:0}
+.services-heading{margin-top:44px;margin-bottom:56px}
+.services-heading>p{max-width:38ch;font-size:17px;line-height:1.55;color:#ddd4d4}
+.service-list{margin:0 calc(-1 * var(--gutter))}
+.service-list .presta{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:min(92svh,900px);padding:0;border:0;overflow:hidden;box-shadow:0 -30px 60px -30px #000}
+.service-list .presta:last-of-type{border-bottom:0}
+.presta-photo{grid-area:1/1;position:relative;margin:0;min-height:300px;overflow:hidden;background:#1a1112}
+.presta-photo img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:var(--fx,50% 50%);transform:scale(var(--z,1));transform-origin:var(--zo,50% 50%);filter:var(--lum,saturate(1.05) contrast(1.02))}
+.presta-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,4,5,0) 76%,rgba(11,4,5,.7) 94%,var(--ink) 100%),radial-gradient(88% 80% at 0 100%,rgba(11,4,5,.86),rgba(11,4,5,0) 72%);box-shadow:inset 0 -3px var(--ink);pointer-events:none}
+.presta .service-head{grid-area:1/1;align-self:end;z-index:1;display:block;padding:0 var(--gutter) 22px}
+.presta .service-index,.presta .service-kind{display:none}
+.presta .service-name{display:block;font-size:clamp(40px,6.2vw,108px);font-weight:800;letter-spacing:-.05em;line-height:.94;color:#fff;text-shadow:0 2px 34px rgba(11,4,5,.5)}
+.service-panel.presta .service-content{grid-area:2/1;position:relative;z-index:1;display:block;margin-top:-1px;padding:14px var(--gutter) 40px;background:var(--ink)}
+.presta .service-content>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px clamp(40px,7vw,130px);align-items:start}
+.presta .service-content>div>p{max-width:46ch;font-size:18px;line-height:1.5;color:#fff}
+.presta .service-detail{grid-column:2;grid-row:1/3}
+.presta .service-content .service-detail>p:not(.service-list-title){max-width:62ch;margin:0;font-size:16px;line-height:1.55;color:#cfc6c8}
+.presta .service-list-title{margin-top:16px!important;font-size:12px;color:#fff}
+.presta .service-points{display:flex;flex-wrap:wrap;gap:4px 26px;margin:8px 0 0;padding:0;list-style:none;font-size:15px;line-height:1.5;color:#cfc6c8}
+.presta .service-points li::before{content:'';display:inline-block;width:6px;height:6px;margin:0 10px 2px 0;background:var(--accent-clair)}
+.presta .text-link{justify-self:start;align-self:end;margin-top:0;font-size:15px;font-weight:700}
+@supports(animation-timeline:view()){
+  @media(prefers-reduced-motion:no-preference){
+    body:not(.motion-reduced) .presta-photo img{animation:presta-zoom linear both;animation-timeline:view();animation-range:entry 0% cover 60%}
+    body:not(.motion-reduced) .company-fleet img{animation:presta-zoom linear both;animation-timeline:view();animation-range:entry 0% cover 70%}
+  }
+}
+@keyframes presta-zoom{from{transform:scale(calc(var(--z,1) * 1.14))}to{transform:scale(var(--z,1))}}
+
+/* Entreprise : la flotte en couleurs, sur toute la largeur de l'écran. */
+.company.section-padding{padding-bottom:0}
+.company-intro{font-size:clamp(20px,1.9vw,30px)}
+.company-points h3{font-size:clamp(21px,1.8vw,28px);font-weight:700}
+.company-points p{max-width:40ch;font-size:16px;line-height:1.55;color:#4d4545}
+.company .text-link{font-size:15px}
+.company-fleet{margin:72px calc(-1 * var(--gutter)) 0}
+.company-fleet>a{overflow:hidden}
+
+.company-fleet img{aspect-ratio:2.2;object-position:50% 14%;filter:saturate(1.08) contrast(1.03)}
+.company-fleet figcaption{padding:0 var(--gutter);color:#5b5252}
+.company .location-line{padding-bottom:26px}
+
+/* Contact : le numéro de Léo en très grand ; à droite, un vrai camion CLT. */
+.contact-photo{display:none}
+.contact-heading>p{font-size:18px;line-height:1.5}
+@media(min-width:901px){
+  .contact.section-padding{position:relative;overflow:hidden;padding-right:calc(40vw + var(--gutter));padding-bottom:84px}
+  .contact-photo{display:block;position:absolute;top:0;right:0;bottom:0;width:38vw;margin:0}
+  .contact-photo img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:42% 52%}
+  .contact-heading h2{margin-top:36px;font-size:clamp(44px,5.6vw,104px);white-space:nowrap}
+  .contact-layout{grid-template-columns:minmax(0,1fr);gap:34px;margin-top:44px}
+  .contact-direct{padding-top:0}
+  .contact-direct>.mono{margin-bottom:12px;font-size:12px}
+  .contact-direct>a.contact-tel:not(.contact-facebook){font-size:clamp(44px,5.6vw,104px);font-weight:800;letter-spacing:-.055em;line-height:1.05;padding-bottom:14px;border-bottom-width:3px;border-bottom-color:#fff}
+  .contact-direct>.contact-tel .ic{display:none}
+  .contact-direct>a.contact-tel .icon-next{width:.62em;height:.36em}
+  .contact-direct>a.contact-mail:not(.contact-tel){margin-top:26px;font-size:clamp(20px,1.9vw,30px)}
+  .contact-lignes{flex-direction:row;gap:26px;align-items:center;margin-top:16px}
+  .contact-lignes p,.contact-lignes .contact-facebook{margin:0;gap:10px;font-size:15px}
+  .contact-cta{display:flex;align-items:center;gap:30px;padding-top:0}
+  .contact-cta p{margin:0;max-width:36ch;font-size:16px}
+  .contact-cta .button{flex:none;min-height:64px;padding:0 28px;font-size:16px;font-weight:700}
+}
+
+@media(max-width:900px){
+  .presta .service-content>div{display:block}
+  .presta .service-content .service-detail{margin-top:12px}
+  .contact-direct>a.contact-tel:not(.contact-facebook){font-size:40px;font-weight:800;letter-spacing:-.05em}
+  .contact-direct>.contact-tel .ic{display:none}
+  .contact-direct>a.contact-mail:not(.contact-tel){font-size:22px}
+  .presta .text-link{margin-top:14px}
+}
+@media(max-width:720px){
+  /* Premier écran : la photo occupe le haut, camion et falaise bien visibles ; le texte vient dessous, sur le noir. */
+  .hero-cine,.hero-cine-contenu{min-height:100svh}
+  .hero-cine .hero-cine-photo{bottom:auto;height:64svh}
+  .hero-cine .hero-photograph img{object-position:56% 40%}
+  .hero-cine-voile{height:calc(64svh + 2px);bottom:auto;background:linear-gradient(180deg,rgba(11,4,5,.74) 0%,rgba(11,4,5,.5) 12%,rgba(11,4,5,0) 30%,rgba(11,4,5,0) 52%,rgba(11,4,5,.82) 86%,var(--ink) 98%)}
+  .hero-topo{display:none}
+  .hero-cine-contenu{padding-bottom:30px}
+  .hero-cine h1{font-size:11vw;line-height:.96}
+  .hero-cine-bas{margin-top:14px;padding-top:0;border-top:0}
+  .hero-cine-accroche{font-size:17px}
+  .hero-cine .hero-actions{gap:10px;margin-top:16px}
+  .hero-preuves{display:none}
+  .home-intro{font-size:16px}
+  .route-steps p{font-size:15px}
+  .earthworks-description,.networks-description{font-size:15px;max-width:none}
+  .services-heading{margin-top:18px;margin-bottom:28px}
+  .services-heading>p{max-width:none;margin-top:14px;font-size:16px;line-height:1.5}
+  .service-list .presta{min-height:0;grid-template-rows:auto auto auto;padding-bottom:0!important}
+  .presta-photo{min-height:0;aspect-ratio:1/.75;background:var(--ink)}
+  .presta-photo::after{background:linear-gradient(180deg,rgba(11,4,5,0) 80%,rgba(11,4,5,.8) 95%,var(--ink) 100%)}
+  .presta-photo img{--z:var(--z-tel,1);object-position:var(--fx-tel,50% 50%);transform-origin:var(--zo-tel,50% 50%)}
+  .presta .service-head{grid-area:2/1;margin-top:-14px;padding-bottom:2px}
+  .presta .service-content>.service-detail,.presta .service-content .service-detail{margin:0}
+  .presta .service-name{font-size:9.4vw;line-height:1}
+  .service-panel.presta .service-content{grid-area:3/1;padding:4px var(--gutter) 22px}
+  .presta .service-content>div>p{font-size:16px;line-height:1.45}
+  .presta .service-detail>summary{margin-top:2px;font-size:12px}
+  .presta .service-content .service-detail>p:not(.service-list-title){margin-top:12px;font-size:15px}
+  .presta .text-link{margin-top:10px}
+  .company .company-points p{font-size:15px;max-width:none}
+  .company .company-intro{font-size:19px}
+  .company .company-fleet{margin-top:28px}
+  .company .company-fleet img{aspect-ratio:1.45;object-position:22% 20%}
+  .contact .contact-direct>.contact-tel{font-size:clamp(28px,9.4vw,44px);font-weight:800;letter-spacing:-.05em}
+  .contact .contact-direct>.contact-tel .ic{display:none}
+  .contact-heading>p{font-size:16px}
+}

@@ -119,6 +119,8 @@
   /* Téléphone : bande de route étroite à droite, le camion y reste à l'écran pendant que le texte défile. */
   section.querySelector('.route-sticky').insertAdjacentHTML('beforeend', `<div class="route-lane" aria-hidden="true"><div class="route-lane-truck"><svg viewBox="-36 -182 72 360"><defs><filter id="route-blur-lane" x="-60%" y="-20%" width="220%" height="140%"><feGaussianBlur stdDeviation="7"/></filter></defs><g transform="rotate(90)">${truckMarkup(-90).replace(/route-blur/g, 'route-blur-lane')}</g></svg></div></div>`);
   const laneBeacon = section.querySelector('.route-lane .route-beacon'), laneHalo = section.querySelector('.route-lane .route-beacon-halo');
+  // Essai « réalisme » (construction --realisme seulement) : vitesse, braquage, roulis, ombre, caméra (realisme.js).
+  const RX = root.CLTRealisme && document.body.classList.contains('realisme') ? root.CLTRealisme.mountRoute(api, section, svg) : null;
   const cabLabel = svg.querySelector('[data-route-truck] .route-cab-label');
   const truck = svg.querySelector('[data-route-truck]'), beacon = svg.querySelector('.route-beacon'), halo = svg.querySelector('.route-beacon-halo');
   const items = Array.from(section.querySelectorAll('[data-route-step]'));
@@ -139,13 +141,15 @@
       const b = root.CLTMotion ? root.CLTMotion.roadEffects(scrollY * 1.4, quiet ? 0 : 1).beacon : .6;
       laneBeacon.setAttribute('opacity', (.55 + .45 * b).toFixed(3));
       laneHalo.setAttribute('opacity', (.7 * b).toFixed(3));
+      if (RX) RX.lane(scrollY, !quiet);
       return;
     }
-    const state = sample(quiet ? .62 : -rect.top / travel, box.width || innerWidth, box.height || innerHeight);
+    const state = (RX && !quiet ? RX.sample : sample)(quiet ? .62 : -rect.top / travel, box.width || innerWidth, box.height || innerHeight);
     svg.setAttribute('viewBox', state.viewBox.map(v => v.toFixed(1)).join(' '));
     truck.setAttribute('transform', `translate(${state.truck.x.toFixed(1)} ${state.truck.y.toFixed(1)}) rotate(${state.truck.angle.toFixed(2)})`);
     // Le logo du toit reste à l'endroit pour le visiteur, quelle que soit la direction du camion.
     cabLabel.setAttribute('transform', `rotate(${(-state.truck.angle).toFixed(2)} 122 0)`);
+    if (RX) RX.paint(state, !quiet);
     const fx = root.CLTMotion ? root.CLTMotion.roadEffects(state.distance * 2, quiet ? 0 : 1) : { beacon: .6 };
     beacon.setAttribute('opacity', (.55 + .45 * fx.beacon).toFixed(3));
     halo.setAttribute('opacity', (.7 * fx.beacon).toFixed(3));
