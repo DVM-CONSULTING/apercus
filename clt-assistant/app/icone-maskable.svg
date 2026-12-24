@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>CLT Terrassement</title>
-  <rect id="fond-clt" width="512" height="512" fill="#0b0405"/>
+  <rect id="fond-clt" width="512" height="512" fill="#0a1428"/>
   <g id="marque-clt" transform="translate(109.3 210.0) scale(0.92) skewX(-10)">
     <path d="M64.2 26.2 A29 37 0 1 0 64.2 73.8" fill="none" stroke="#ffffff" stroke-width="26"/>
     <path d="M90 0h26v74h40v26H90z" fill="#ffffff"/>
