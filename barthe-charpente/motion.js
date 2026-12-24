@@ -7,10 +7,10 @@
  *      monte par-dessus pendant que la photo reste en place (position collante, gérée par le navigateur).
  *   3. Titres : lettres et lignes qui montent ; la phrase de l'atelier se remplit au défilement.
  *   4. Bandeau des savoir-faire qui défile, accéléré par la vitesse du défilement.
- *   5. Maison à ossature bois en 3D qui se construit (assets/maison3d.js, chargée à la demande).
+ *   5. Chantier de la maison à ossature bois, image par image (chantier.js), et mètre qui se déroule.
  *   6. Galerie : inclinaison selon la vitesse, parallaxe des photos ; portrait dévoilé lame par lame.
  *   6 bis. Savoir-faire : cartes qui montent l'une sur l'autre (position collante, téléphone et ordinateur),
- *      épures tracées, photos en parallaxe ; formulaire animé.
+ *      photos en parallaxe ; formulaire animé.
  *   7. Curseur et boutons aimantés (ordinateur), grande signature du pied de page.
  */
 const $ = (s, r = document) => r.querySelector(s);
@@ -54,7 +54,7 @@ if (!gsap || !ScrollTrigger || reduit) {
   });
   sortieHero();
   rideauHero();
-  maison3d();
+  chantier();
 }
 
 /* 1. Ouverture ------------------------------------------------------------------------------ */
@@ -157,37 +157,35 @@ function defile() {
   });
 }
 
-/* 5. Maison 3D -------------------------------------------------------------------------------- */
-function maison3d() {
-  const section = $('.craft'), toile = $('.craft-3d');
-  if (!section || !toile || economie) return;
-  const essai = document.createElement('canvas');
-  if (!(essai.getContext('webgl2') || essai.getContext('webgl'))) return;
-  let scene = null, attente = 0, etapes = [], indice = -1;
+/* 5. Le chantier au défilement (chantier.js) et le mètre qui se déroule --------------------------- */
+function chantier() {
+  const section = $('.craft'), toile = $('.craft-3d'), ruban = $('.metre-ruban');
+  if (!section || !toile) return;
+  let scene = null, attente = 0, etapes = [], reperes = [], indice = -1;
   const num = $('.craft-etape-num'), txt = $('.craft-etape-txt');
   function legende(p) {
     let i = 0;
     etapes.forEach(([seuil], k) => { if (p >= seuil) i = k; });
+    if (ruban) ruban.style.transform = `translate3d(${-p * 100}%,0,0)`;
     if (i === indice) return;
     indice = i;
-    num.textContent = `ÉTAPE ${String(i + 1).padStart(2, '0')} / ${String(etapes.length).padStart(2, '0')}`;
-    gsap.fromTo(txt, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: 'power3.out', overwrite: true, onStart: () => { txt.textContent = etapes[i][1]; } });
+    num.textContent = i + 1;
+    reperes.forEach((b, k) => { b.classList.toggle('fait', k <= i); b.classList.toggle('ici', k === i); });
+    gsap.fromTo(txt, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: 'power3.out', overwrite: true, onStart: () => { txt.textContent = etapes[i][1]; } });
   }
   document.addEventListener('craft:progression', (e) => { attente = e.detail; scene?.progression(attente); if (etapes.length) legende(attente); });
   const charger = async () => {
     try {
-      const mod = await import('./assets/maison3d.js');
+      const mod = await import('./chantier.js?v=1224a');
       etapes = mod.ETAPES;
+      scene = await mod.demarrer({ canvas: toile, economie });
+      if (ruban) { ruban.innerHTML = etapes.map(([s], k) => `<b style="left:${s * 100}%">${k + 1}</b>`).join(''); reperes = $$('b', ruban); }
       section.classList.add('a-3d');
-      scene = mod.demarrer({ canvas: toile, mobile: innerWidth <= 1000 });
       scene.progression(attente);
       legende(attente);
-      ScrollTrigger.refresh();
-    } catch (err) {
-      section.classList.remove('a-3d');
-    }
+    } catch (err) { section.classList.remove('a-3d'); }
   };
-  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); charger(); } }, { rootMargin: '1200px 0px' });
+  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); charger(); } }, { rootMargin: '2200px 0px' });
   io.observe(section);
 }
 
@@ -238,10 +236,10 @@ function savoirFaire() {
   cartes.forEach((carte) => {
     const tl = gsap.timeline({ scrollTrigger: { trigger: carte, start: 'top 80%', once: true } });
     tl.from($('.sf-interieur', carte), { y: 90, opacity: 0, duration: 1.1, ease: 'expo.out' })
-      .from($('.sf-num', carte), { yPercent: 70, opacity: 0, duration: 0.9, ease: 'power4.out' }, 0.15);
+      .from($('.sf-icone', carte), { yPercent: 70, opacity: 0, duration: 0.9, ease: 'power4.out' }, 0.15);
     const titre = $('h3', carte);
     if (SplitText) {
-      const s = new SplitText(titre, { type: 'lines', mask: 'lines' });
+      const s = new SplitText(titre, { type: 'lines', mask: 'lines', linesClass: 'ligne' });
       tl.from(s.lines, { yPercent: 105, duration: 0.9, ease: 'power4.out', stagger: 0.08 }, 0.25);
     }
     tl.from($$('.sf-accroche, .sf-texte p:not(.sf-accroche)', carte), { y: 18, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.08 }, 0.4)
@@ -251,11 +249,6 @@ function savoirFaire() {
     if (img) {
       tl.from($('.sf-visuel', carte), { clipPath: 'inset(0 0 100% 0)', duration: 1.3, ease: 'expo.inOut' }, 0.1);
       gsap.fromTo(img, { yPercent: -7, scale: 1.18 }, { yPercent: 7, scale: 1.08, ease: 'none', scrollTrigger: { trigger: carte, start: 'top bottom', end: 'bottom top', scrub: true } });
-    }
-    const traits = $$('.sf-epure path', carte);
-    if (traits.length && DrawSVGPlugin) {
-      gsap.set(traits, { drawSVG: 0 });
-      gsap.to(traits, { drawSVG: '100%', duration: 0.9, ease: 'power2.inOut', stagger: { amount: 1.6 }, scrollTrigger: { trigger: carte, start: 'top 70%', once: true } });
     }
   });
   // les cartes montent l'une sur l'autre, sur téléphone comme sur ordinateur. Chaque carte se colle
@@ -294,10 +287,11 @@ function formulaire() {
 
 /* 7. Pied de page, curseur, aimants ------------------------------------------------------------- */
 function piedDePage() {
-  const signe = $('.pied-signe');
-  if (!signe || !SplitText) return;
-  const s = new SplitText(signe, { type: 'chars' });
-  gsap.from(s.chars, { yPercent: 100, ease: 'none', stagger: 0.04, scrollTrigger: { trigger: '.footer', start: 'top bottom', end: 'top 35%', scrub: true } });
+  const signe = $('.pied-signe'), dent = $('.sommet-dent');
+  if (!signe || !dent) return;
+  const st = { trigger: '.sommet', start: 'top bottom', end: 'bottom bottom', scrub: true };
+  gsap.fromTo(signe, { yPercent: 62 }, { yPercent: 0, ease: 'none', scrollTrigger: st });
+  gsap.fromTo(dent, { yPercent: 10 }, { yPercent: 0, ease: 'none', scrollTrigger: st });
 }
 
 function curseur() {
@@ -318,7 +312,7 @@ function curseur() {
 }
 
 function aimants() {
-  $$('.solid-link, .header-contact, .gallery-controls button, .bouton-envoi, .sf-lien').forEach((el) => {
+  $$('.bouton, .header-contact, .gallery-controls button, .bouton-envoi, .sf-lien').forEach((el) => {
     const x = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'elastic.out(1,0.45)' }), y = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'elastic.out(1,0.45)' });
     el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * 0.25); y((e.clientY - r.top - r.height / 2) * 0.35); });
     el.addEventListener('pointerleave', () => { x(0); y(0); });

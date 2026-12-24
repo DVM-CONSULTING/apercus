@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Barthe Charpente — mise en mouvement (motion.js, maison3d.js)
+   Barthe Charpente — mise en mouvement (motion.js, chantier.js)
    Tout ce fichier ne s'applique qu'avec html.mo (mouvement autorisé, posé dans le <head>).
    Sans JavaScript ou en « mouvement réduit », le site reste celui d'avant, entier et lisible.
    ========================================================================== */
@@ -33,26 +33,6 @@ html:not(.mo) .hero-defiler{display:none}
 .defile i{display:block;width:clamp(16px,1.6vw,28px);height:clamp(16px,1.6vw,28px);background:#c29467;transform:rotate(45deg);flex:none}
 html:not(.mo) .defile-piste{flex-wrap:wrap;white-space:normal;padding:0 var(--gutter)}
 
-/* --- Section des gestes : maison 3D --------------------------------------------------------- */
-.craft-3d{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:none}
-.craft.a-3d .craft-3d{display:block}
-.craft.a-3d .craft-visual{visibility:hidden}
-.craft.a-3d .craft-shade{background:linear-gradient(180deg,rgba(17,17,15,.55),transparent 22%,transparent 62%,rgba(17,17,15,.82))}
-.craft.a-3d .craft-words{place-items:start;padding:clamp(80px,11vh,120px) var(--gutter) 0}
-.craft.a-3d .craft-word{font-size:clamp(54px,9vw,150px);color:transparent;-webkit-text-stroke:1.4px rgba(242,240,233,.7);left:var(--gutter);top:clamp(80px,11vh,120px)}
-.craft.a-3d .craft-word:last-child{font-size:clamp(46px,7.6vw,128px)}
-.craft-etape{display:none}
-.craft.a-3d .craft-etape{display:flex;flex-direction:column;gap:8px;position:absolute;right:var(--gutter);bottom:clamp(120px,17vh,170px);max-width:340px;text-align:right;text-shadow:0 1px 12px rgba(0,0,0,.6)}
-.craft-etape-num{font-size:11px;font-weight:600;letter-spacing:.14em;color:#c29467}
-.craft-etape-txt{font-size:clamp(15px,1.3vw,19px);line-height:1.35;font-weight:600}
-.craft-etape-note{font-size:11px;letter-spacing:.08em;color:rgba(242,240,233,.6)}
-@media(max-width:1000px),(max-height:699px){
-  html.mo .craft{height:520svh}
-  html.mo .craft-pin{position:sticky;top:0;height:100svh;min-height:0}
-  .craft.a-3d .craft-etape{left:var(--gutter);right:var(--gutter);text-align:left;bottom:auto;top:clamp(150px,23vh,210px);max-width:none}
-  .craft.a-3d .craft-word{font-size:clamp(46px,15vw,90px)}
-}
-
 /* --- Galerie : légère inclinaison selon la vitesse, parallaxe des photos -------------------- */
 html.mo .project-photo img{will-change:transform}
 
@@ -75,17 +55,7 @@ html.mo .project-photo img{will-change:transform}
 .curseur.voir span{opacity:1}
 
 /* --- Découpage des titres (SplitText) ---------------------------------------------------------- */
-html.mo .ligne-masque{overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
-
-/* La barre d'appel du téléphone ne doit pas couvrir les étapes de la section collée */
-@media(max-width:760px){html.mo .craft-bottom{bottom:96px}html.mo .craft.a-3d .craft-etape{top:clamp(130px,19vh,180px)}}
-
-/* Quatre gestes : HABILLER rejoint TRACER, TAILLER, ASSEMBLER */
-.craft.a-3d .craft-word:nth-child(3),.craft.a-3d .craft-word:nth-child(4){font-size:clamp(46px,7.6vw,128px)}
-@media(max-width:760px){
-  .craft.a-3d .craft-bottom{display:none}
-  .craft.a-3d .craft-word,.craft.a-3d .craft-word:nth-child(n){font-size:clamp(40px,13vw,78px)}
-}
+html.mo .ligne-mask{overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
 
 /* Galerie pilotée par le défilement aussi sur téléphone : tout tient dans l'écran */
 @media(max-width:760px){

@@ -232,8 +232,7 @@ $('#project-form').addEventListener('submit', async e => {
   $('.bouton-envoi', form)?.classList.add('est-pret');
   window.location.href = mailto;
 });
-const craftDescriptions = ['Penser les lignes.<br>Préparer la structure.', 'Donner forme à la matière.<br>Soigner chaque coupe.', 'Réunir les pièces.<br>Faire corps, ensemble.', 'Couvrir, fermer, isoler.<br>Donner un visage à la maison.'];
-// Seuils des quatre gestes sur la progression de la section (alignés sur la maison 3D).
+// Seuils des quatre gestes sur la progression de la section (alignés sur les images du chantier).
 const craftSeuils = [0, 0.16, 0.32, 0.58];
 const craftEtapeDe = p => craftSeuils.reduce((n, s, i) => (p >= s ? i : n), 0);
 function setCraftStep(index) {
@@ -241,7 +240,6 @@ function setCraftStep(index) {
   craftStep = index;
   $$('.craft-word').forEach((word, i) => word.classList.toggle('active', i === index));
   $$('[data-craft]').forEach((button, i) => { button.classList.toggle('active', i === index); button.setAttribute('aria-pressed', String(i === index)); });
-  $('#craft-description').innerHTML = craftDescriptions[index];
 }
 $$('[data-craft]').forEach((button, i) => button.addEventListener('click', () => {
   if (craftTrigger) scrollDocument(craftTrigger.start + (craftTrigger.end - craftTrigger.start) * (craftSeuils[i] + .03));
@@ -249,7 +247,6 @@ $$('[data-craft]').forEach((button, i) => button.addEventListener('click', () =>
 }));
 function craftProgress(self) {
   setCraftStep(craftEtapeDe(self.progress));
-  $('.craft-progress span').style.transform = `scaleX(${self.progress})`;
   document.dispatchEvent(new CustomEvent('craft:progression', { detail: self.progress }));
 }
 function initMotion() {
@@ -260,24 +257,17 @@ function initMotion() {
   motion.add('(prefers-reduced-motion: no-preference)', () => {
     const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } })
       .from('.hero h1 .line>span', { yPercent: 110, duration: 1.25, stagger: .13 }, .12)
-      .from('.hero-kicker,.hero-bottom,.joinery-caption,.hero-footer', { opacity: 0, y: 10, duration: .9, stagger: .08 }, .5);
+      .from('.hero-kicker,.hero-bottom', { opacity: 0, y: 10, duration: .9, stagger: .08 }, .5);
     // Ouverture « épure » (motion.js) : le titre attend la fin du tracé.
     if (document.documentElement.classList.contains('avec-ouverture')) { heroTl.pause(); document.addEventListener('intro:fin', () => heroTl.play(), { once: true }); }
     $$('.reveal').forEach(element => gsap.from(element, { y: 55, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: element, start: 'top 92%', once: true } }));
     gsap.from('.maker-photo img', { scale: 1.08, ease: 'none', scrollTrigger: { trigger: '.maker', start: 'top bottom', end: 'bottom top', scrub: true } });
 
   });
-  motion.add('(min-width: 1001px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)', () => {
-    craftTrigger = ScrollTrigger.create({ trigger: '.craft', pin: '.craft-pin', start: 'top top', end: '+=4600', scrub: true, anticipatePin: 1, onUpdate: craftProgress });
-    gsap.to('.craft-visual img', { scale: 1.12, yPercent: -3, ease: 'none', scrollTrigger: { trigger: '.craft', start: () => craftTrigger.start, end: () => craftTrigger.end, scrub: true } });
-    return () => { craftTrigger = null; setCraftStep(0); $('.craft-progress span').style.transform = 'scaleX(0)'; };
-  });
-  // Téléphone, tablette, écran bas : la section reste collée à l'écran (CSS sticky) le temps de construire la maison.
-  motion.add({ petit: '(max-width: 1000px)', bas: '(max-height: 699px)', mouvement: '(prefers-reduced-motion: no-preference)' }, ctx => {
-    const { petit, bas, mouvement } = ctx.conditions;
-    if (!mouvement || !(petit || bas)) return;
+  // La section reste collée à l'écran (CSS sticky, donc fluide) le temps de construire la maison, sur tous les écrans.
+  motion.add('(prefers-reduced-motion: no-preference)', () => {
     craftTrigger = ScrollTrigger.create({ trigger: '.craft', start: 'top top', end: 'bottom bottom', scrub: true, onUpdate: craftProgress });
-    return () => { craftTrigger = null; setCraftStep(0); $('.craft-progress span').style.transform = 'scaleX(0)'; };
+    return () => { craftTrigger = null; setCraftStep(0); };
   });
   setupGalleryMotion();
   document.fonts.ready.then(() => ScrollTrigger.refresh());
