@@ -1,1 +1,0 @@
-import{bh as e,bd as s,bb as t,bi as a,be as o,bg as d,bf as i,bj as p,bc as b}from"./index-DHbhUQp9.js";const c={clients:b,chantiers:t,visites:p,medias:i,notes:d,ouvrages:e,devis:s,factures:o,relances:a};export{c as d};

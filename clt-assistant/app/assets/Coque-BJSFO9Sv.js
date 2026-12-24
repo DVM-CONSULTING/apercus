@@ -1,0 +1,1 @@
+import{j as n}from"./vendeur-react-Dj7mFkzv.js";import{a4 as a}from"./index-B30vvxmm.js";const s={critique:"danger",attention:"attention",accent:"bleu",succes:"succes",neutre:"eteint"};function c({ton:t,enCours:e}){return n.jsx("span",{className:a("voyant",`voyant--${s[t]}`,e&&"voyant--en-cours"),"aria-hidden":!0})}export{c as V};

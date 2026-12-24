@@ -1,0 +1,1 @@
+import{dx as e,w as r,cF as o,cp as a}from"./index-B30vvxmm.js";import"./vendeur-react-Dj7mFkzv.js";import{C as i}from"./circle-x-BP-mX-aF.js";import{E as s}from"./euro-Cp60DTAd.js";import{B as t}from"./badge-check-GnK9U_Zi.js";import{C as c}from"./clipboard-check-DCO56QGR.js";const C={visite:a,devis:o,accepte:c,"en-cours":r,termine:t,facture:e,clos:s,perdu:i};export{C as i};
